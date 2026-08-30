@@ -12,7 +12,15 @@ Use these checks after changing debugger, CPU-loop, memory-map or hardware-inspe
 
 Expected: the debugger closes, normal emulation resumes, and the menu item becomes available again. Repeat using **Ctrl+Home** to open it.
 
-## 2. Single-step accuracy
+## 2. Toolbar tooltips
+
+1. Point at each of the five execution buttons without pressing a modifier key.
+2. Hold **Ctrl** while the pointer remains over each button.
+3. Release **Ctrl**, then move the pointer away.
+
+Expected: no tooltip appears without **Ctrl**. While **Ctrl** is held, a description for the pointed-at button appears below the toolbar and remains within the debugger window. Releasing **Ctrl** or leaving the button hides it.
+
+## 3. Single-step accuracy
 
 1. Record the highlighted PC.
 2. Press **F10** once.
@@ -21,7 +29,7 @@ Expected: the debugger closes, normal emulation resumes, and the menu item becom
 
 Expected: exactly three additional complete instructions execute and command output reports the final address.
 
-## 3. Step over and out
+## 4. Step over and out
 
 1. Stop on a displayed `JSR` instruction and record the following address.
 2. Press **F11**.
@@ -30,7 +38,7 @@ Expected: execution stops at the following address with `STEP OVER COMPLETE`. Re
 
 Next use **F10** on a `JSR` to enter it, then press **Shift+F11**. Expected: execution stops immediately after the caller's `JSR` with `STEP OUT COMPLETE`.
 
-## 4. Execution breakpoints
+## 5. Execution breakpoints
 
 1. Click the disassembly gutter beside a reachable instruction.
 2. Confirm a red marker and `1 break` appear.
@@ -38,7 +46,7 @@ Next use **F10** on a `JSR` to enter it, then press **Shift+F11**. Expected: exe
 
 Expected: the debugger stops before executing that instruction. Press **F5** again; the instruction should execute once rather than immediately retriggering. Enter `bc` and confirm the marker disappears.
 
-## 5. Write watchpoint
+## 6. Write watchpoint
 
 Choose a location that the test program will write:
 
@@ -49,7 +57,7 @@ run
 
 Expected: the stop reports the watched address, written value, and responsible instruction. The PC is at the next instruction boundary. Enter `ww 0400` again to toggle it off.
 
-## 6. Read watchpoint
+## 7. Read watchpoint
 
 Set a read watchpoint on a reachable instruction address:
 
@@ -60,13 +68,13 @@ run
 
 Expected: it triggers when the 6502 fetches the opcode, demonstrating that read watchpoints observe real bus reads. Enter `wc` and confirm the watchpoint count returns to zero.
 
-## 7. Cleanup on close
+## 8. Cleanup on close
 
 Set at least one breakpoint and one watchpoint, close the debugger, then reopen it.
 
 Expected: both counts are zero and the debugger does not reopen itself because of an old stop condition.
 
-## 8. Navigation and commands
+## 9. Navigation and commands
 
 1. Enter `0400` in the memory address field.
 2. Enter `FFF4` in the disassembly address field.
@@ -77,19 +85,19 @@ Expected: all four commands display the same bytes. Verify command history, outp
 
 While paused, enter `e 0241 FF` followed by `m 0241 1`. Expected: memory reports `$FF`. Enter `e 0241 00` to restore the original value. Start the CPU and try another `e` command; expected: it is rejected with `Pause the CPU before editing memory`. Also enter `e 0241 11 invalid`; expected: neither byte is written because the complete value list is validated first.
 
-## 9. Hardware tabs
+## 10. Hardware tabs
 
 Check every tab while paused, then run `ss`, `su`, `sv`, `sd`, and `st`. Expected: each command selects the correct tab and copies its state into command output.
 
 Restart with WD1770 selected and repeat **DISC**/`sd`; it should identify WD1770 and show track, sector, DRQ and INTRQ. Enable the 6502 co-processor and repeat **TUBE**/`st`; Tube ULA state should replace the disabled message.
 
-## 10. Non-invasive inspection
+## 11. Non-invasive inspection
 
 Stop while a VIA interrupt flag or disc request is active. Switch repeatedly between hardware tabs without stepping.
 
 Expected: viewing state does not acknowledge an interrupt, consume disc data, or otherwise change the device.
 
-## 11. Run while open
+## 12. Run while open
 
 1. Enter `clear`.
 2. Press **F5** without closing the debugger.
@@ -97,7 +105,7 @@ Expected: viewing state does not acknowledge an interrupt, consume disc data, or
 
 Expected: status changes from `RUNNING` back to `PAUSED`, cycle count increases, and the views update to the new PC and hardware state.
 
-## 12. Built-in symbols
+## 13. Built-in symbols
 
 Enter:
 
@@ -110,7 +118,7 @@ symbols SYSVIA
 
 Expected: `OSBYTE` resolves to `$FFF4`, disassembly starts there, the memory pane moves to `$FE4D`, and the filtered list contains system VIA registers. Disassembly of exact MOS and hardware references uses their names.
 
-## 13. External symbol files
+## 14. External symbol files
 
 Create a small file:
 
@@ -137,13 +145,13 @@ Enter `sc`. Expected: the three external names disappear, built-in `OSBYTE` stil
 
 Repeat with a real file produced by `beebasm -d -labels output.labels`. Expected: its Swift-style decimal label data loads without conversion.
 
-## 14. Symbol precedence and error handling
+## 15. Symbol precedence and error handling
 
 Load an external file that defines `OSBYTE` at a test address. Expected: the external definition is used until `sc`; unloading restores built-in `$FFF4`.
 
 Then test a missing file and a malformed symbol line. Expected: command output reports the problem, the debugger remains open, and the previously loaded external set remains unchanged.
 
-## 15. BBC display preview
+## 16. BBC display preview
 
 1. Open the debugger after the BBC has reached a visible prompt or game screen.
 2. Confirm the preview beneath the hardware panel matches the main emulator display and retains a 4:3 aspect ratio.
@@ -154,7 +162,7 @@ Expected: the 384×288 preview updates from the emulator's completed framebuffer
 
 Return to the **CPU** tab. Expected: `P` remains hexadecimal, the eight flags appear as binary values under `N V - B D I Z C`, and the IRQ/CPU state appears to their right.
 
-## 16. Clipboard
+## 17. Clipboard
 
 Click the memory pane and press **Ctrl+C** (or **Cmd+C**). Paste into a host text editor. Expected: all 20 visible rows are present with address, hexadecimal bytes, and ASCII. Repeat with disassembly and hardware; expected: all 20 decoded instructions or the selected hardware tab's visible state is copied.
 

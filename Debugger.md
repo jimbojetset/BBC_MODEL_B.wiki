@@ -37,6 +37,8 @@ The toolbar controls the host 6502:
 | Over | F11 | Execute a `JSR` and stop at the following instruction. On other opcodes it performs a single step. |
 | Out | Shift+F11 | Run until the current subroutine returns to its caller. |
 
+Hold **Ctrl** while pointing at any toolbar button to display a fuller description of its action.
+
 The right side reports the number of permanent execution breakpoints and data watchpoints. Step-over and step-out use temporary breakpoints and do not increase the permanent count.
 
 ### Memory pane
