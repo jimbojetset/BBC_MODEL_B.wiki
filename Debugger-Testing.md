@@ -169,3 +169,21 @@ Click the memory pane and press **Ctrl+C** (or **Cmd+C**). Paste into a host tex
 Run enough commands to create more than six output lines, click command output, and copy it. Expected: the clipboard contains the complete retained scrollback, including lines outside the visible six-line window.
 
 Copy `m 0241 1` from a host application, click command entry, and press **Ctrl+V** (or **Cmd+V**). Expected: the command appears but does not execute until **Enter** is pressed. Paste multiline text and confirm line breaks and tabs become spaces rather than executing multiple commands.
+
+## 18. Conditional and ranged stops
+
+Set `b D9CD D9CF if A=FF`, run with A unequal to `$FF`, and confirm execution passes the range. Set A to `$FF` through code or stop where that value is naturally present and repeat; expected: execution stops within the range. Repeat with each comparison operator and with `X`, `Y`, `SP`, `P`, and `PC`.
+
+Enter `ww 0241 0243 if VALUE=FF`, then write a different byte and `$FF` within the range. Expected: only the `$FF` write stops. Repeat a conditional command to update it, then issue the same range without `if` and confirm it is removed. Test `ADDRESS` on a multi-byte range.
+
+## 19. Hardware access trace and break
+
+Enter `ht rw sysvia`, press **F5** briefly, then **F6**. Expected: command output contains genuine System VIA reads/writes with direction, address, value, instruction PC, and cycle count. Enter `hl` and confirm the rule is listed. Repeat `ht rw sysvia` and confirm it is removed.
+
+Enter `hb w romsel` and run code that selects a sideways ROM. Expected: the current instruction completes, then the debugger stops with a write-hardware status and reports the `$FE30` access. Verify named `fred`, `jim`, `sheila`, `video`, `uservia`, `disc`, `serial`, `adc`, and `tube` rules, plus an explicit range. Addresses outside `$FC00-$FEFF` must be rejected. Enter `hc` and verify all hardware rules disappear; closing the debugger must also clear them.
+
+## 20. Changed-value highlighting
+
+While the CPU is paused, display memory containing a location the next instruction will change. Record the CPU registers and flags, then single-step.
+
+Expected: changed register values, individual changed flag bits, and changed bytes among the 20 previously visible memory rows appear in amber. Unchanged values retain their normal colour. A byte that is written but finishes with its original value is not highlighted. FRED, JIM and SHEILA memory rows are not highlighted because debugger inspection deliberately avoids live device reads.

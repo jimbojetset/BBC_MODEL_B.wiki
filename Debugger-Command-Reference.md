@@ -48,18 +48,34 @@ d 0xFFF4 4
 |---|---|
 | `b address` or `breakpoint address` | Toggle one execution breakpoint. |
 | `b start end` | Add a breakpoint at every address in the inclusive range. |
+| `b address [end] if condition` | Set a conditional breakpoint or inclusive range. |
 | `bc` | Clear all execution breakpoints. |
+
+Conditions compare `A`, `X`, `Y`, `SP`, `P`, or `PC` using `=`, `==`, `<>`, `!=`, `<`, `<=`, `>`, or `>=`. Values are hexadecimal.
 
 ## Data watchpoints
 
 | Command | Description |
 |---|---|
-| `wr address [end]` | Toggle a read watchpoint or inclusive range. |
-| `ww address [end]` | Toggle a write watchpoint or inclusive range. |
+| `wr address [end] [if condition]` | Toggle or set a read watchpoint or inclusive range. |
+| `ww address [end] [if condition]` | Toggle or set a write watchpoint or inclusive range. |
 | `wc` | Clear every read and write watchpoint. |
-| `clear` | Clear all execution breakpoints and data watchpoints. |
+| `clear` | Clear execution breakpoints, watchpoints, and hardware rules. |
 
 Repeating exactly the same `wr` or `ww` range removes it. Overlapping ranges remain separate watchpoints and are counted separately.
+
+Watchpoint conditions accept the register names above plus `VALUE` and `ADDRESS`. Supplying a condition for an existing range updates that range; repeat it without a condition to remove it.
+
+## Hardware access
+
+| Command | Description |
+|---|---|
+| `ht r|w|rw device/range` | Toggle tracing of matching hardware bus accesses. |
+| `hb r|w|rw device/range` | Toggle a break after a matching hardware bus access. |
+| `hl` | List hardware trace and break rules. |
+| `hc` | Clear all hardware trace and break rules. |
+
+Devices: `fred`, `jim`, `sheila`, `video`, `romsel`, `sysvia`, `uservia`, `disc`, `serial`, `adc`, and `tube`. Explicit addresses and inclusive ranges must lie within `$FC00-$FEFF`.
 
 ## Hardware state
 

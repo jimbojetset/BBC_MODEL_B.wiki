@@ -15,7 +15,7 @@ Opening the debugger pauses the host 6502 and places the current program counter
 
 Close it using the window's close button. Closing the debugger:
 
-- clears all execution breakpoints and data watchpoints;
+- clears all execution breakpoints, data watchpoints, and hardware trace/break rules;
 - removes temporary step-over and step-out stops; and
 - resumes normal emulation.
 
@@ -80,6 +80,8 @@ These displays use internal read-only snapshots rather than reading SHEILA regis
 
 On the **CPU** tab, the processor-status flags are shown as binary values beneath `N V - B D I Z C`. The IRQ line and current CPU run state appear alongside the flags.
 
+After a step or run-to-stop operation, register values and individual flag bits that changed are shown in amber. Bytes that changed within the 20 memory rows visible when execution began are highlighted in the same colour. Hardware pages are excluded because their debugger values are non-invasive backing bytes rather than live device reads.
+
 ![System VIA hardware view](images/debugger-hardware.png)
 
 ### BBC display preview
@@ -143,19 +145,51 @@ An execution breakpoint stops before the instruction at its address runs. Breakp
 
 Entering the same single-address `b` command twice toggles that breakpoint off. A range command adds a breakpoint at every address in the inclusive range. Use `bc` to clear all execution breakpoints without clearing watchpoints.
 
+Append `if condition` to stop only when a register comparison succeeds. Conditions accept `A`, `X`, `Y`, `SP`, `P`, and `PC`, with `=`, `==`, `<>`, `!=`, `<`, `<=`, `>`, or `>=`:
+
+```text
+b game_loop if A=00
+b 8000 BFFF if X<>FF
+```
+
 When execution resumes from a breakpoint, the CPU is allowed to execute the stopped instruction once rather than immediately stopping on the same breakpoint again.
 
 ## Data watchpoints
 
 Watchpoints stop after a watched bus access has completed and before the next instruction begins. This preserves correct 6502 instruction atomicity: the debugger never leaves a read-modify-write instruction or peripheral access half-finished.
 
-- `wr address [end]` watches reads.
-- `ww address [end]` watches writes.
+- `wr address [end] [if condition]` watches reads.
+- `ww address [end] [if condition]` watches writes.
 - `wc` clears all watchpoints.
 
 Repeating an identical watchpoint command toggles that watchpoint off. The stop message reports the access type, address, byte value, and address of the instruction responsible.
 
 Read watchpoints observe genuine 6502 bus activity, including opcode and operand fetches. Watching an address containing executing code can therefore stop on the instruction fetch itself.
+
+Watchpoint conditions accept the CPU registers plus `VALUE` (the byte read or written) and `ADDRESS` (the actual address within a range):
+
+```text
+ww 0400 07FF if VALUE=FF
+wr FE40 FE4F if ADDRESS=FE4D
+```
+
+## Hardware access tracing and breaks
+
+Hardware rules observe genuine host-6502 accesses to the BBC's FRED, JIM and SHEILA pages. They do not fire for debugger inspection reads.
+
+- `ht r|w|rw device/range` toggles trace output without stopping.
+- `hb r|w|rw device/range` toggles a break after the hardware access completes.
+- `hl` lists active rules and `hc` clears them.
+
+Named regions are `fred`, `jim`, `sheila`, `video`, `romsel`, `sysvia`, `uservia`, `disc`, `serial`, `adc`, and `tube`. An explicit address or inclusive range from `$FC00` to `$FEFF` can be used instead.
+
+```text
+ht rw sysvia
+hb w FE30
+ht r FE80-FE84
+```
+
+Trace lines report direction, device, address, value, responsible instruction PC, and cycle count. Pending output is bounded; if a busy polling loop outruns the debugger display, an omission count is printed rather than allowing trace data to grow without limit. Hardware breaks stop at the next instruction boundary, so a peripheral access or read-modify-write instruction is never left half-complete.
 
 ## Symbols and labels
 
@@ -181,7 +215,7 @@ External names take precedence while loaded. `sc` unloads them without removing 
 
 ## Hardware inspection
 
-Hardware tabs update from the emulated devices' internal state. The same information can be sent to command output using `ss`, `su`, `sv`, `sd`, and `st`. This is useful when comparing state before and after a single instruction or retaining values in the scrollback.
+Hardware tabs update from the emulated devices' internal state. The same information can be sent to command output using `ss`, `su`, `sv`, `sd`, and `st`. This is useful when comparing state before and after a single instruction or retaining values in the scrollback. Hardware-access commands are covered in the [complete command reference](Debugger-Command-Reference).
 
 For suggested investigations, see [practical debugging examples](Debugger-Practical-Examples). To verify debugger behaviour after a change, use the [functional test guide](Debugger-Testing).
 
