@@ -140,3 +140,14 @@ Repeat with a real file produced by `beebasm -d -labels output.labels`. Expected
 Load an external file that defines `OSBYTE` at a test address. Expected: the external definition is used until `sc`; unloading restores built-in `$FFF4`.
 
 Then test a missing file and a malformed symbol line. Expected: command output reports the problem, the debugger remains open, and the previously loaded external set remains unchanged.
+
+## 15. BBC display preview
+
+1. Open the debugger after the BBC has reached a visible prompt or game screen.
+2. Confirm the preview beneath the hardware panel matches the main emulator display and retains a 4:3 aspect ratio.
+3. Press **F5**, allow the display to change, then press **F6**.
+4. Single-step through code that alters screen memory or video state.
+
+Expected: the 384×288 preview updates from the emulator's completed framebuffer while running and after each step, retains the final completed frame while paused, and shows no colour-channel reversal or stretched pixels. The main display and preview must depict the same BBC frame.
+
+Return to the **CPU** tab. Expected: `P` remains hexadecimal, the eight flags appear as binary values under `N V - B D I Z C`, and the IRQ/CPU state appears to their right.

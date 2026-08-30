@@ -23,6 +23,8 @@ This clearing behaviour prevents an old breakpoint from immediately reopening a 
 
 ## Window layout
 
+The debugger uses a 1324×766 logical-pixel layout. The memory and disassembly panes each show 20 rows. The wider right column contains the shortened hardware view above a live preview of the BBC display, while the command-output pane occupies the lower-left area.
+
 ### Execution toolbar
 
 The toolbar controls the host 6502:
@@ -74,11 +76,27 @@ The right pane contains six tabs:
 
 These displays use internal read-only snapshots rather than reading SHEILA registers, so viewing them cannot alter emulated hardware state.
 
+On the **CPU** tab, the processor-status flags are shown as binary values beneath `N V - B D I Z C`. The IRQ line and current CPU run state appear alongside the flags.
+
 ![System VIA hardware view](images/debugger-hardware.png)
+
+### BBC display preview
+
+The unlabelled panel below the hardware view contains a 384×288 preview of the emulator's 768×576 display framebuffer: exactly half the native width and height. It reuses the completed frame already rendered for the main emulator window rather than running a second BBC video renderer.
+
+The preview:
+
+- preserves the 4:3 aspect ratio;
+- uses high-quality filtered downscaling;
+- refreshes continuously while the emulator runs;
+- updates after stepping; and
+- retains the last completed frame while execution is paused.
+
+It is intended to correlate machine state with visible output while debugging. The main emulator window remains the authoritative full-size display.
 
 ### Command output and entry
 
-The lower panel contains scrollable command output and a command-entry line beginning with `>`.
+The lower-left panel contains scrollable command output and a command-entry line beginning with `>`. Its right edge aligns with the disassembly pane so the BBC display preview can occupy the full width of the right column.
 
 - Type `help` for a concise command summary.
 - Press **Enter** to execute a command.
