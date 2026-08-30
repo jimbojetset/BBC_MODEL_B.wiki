@@ -105,6 +105,8 @@ The lower-left panel contains scrollable command output and a command-entry line
 - Addresses are hexadecimal and may be written as `D9CD`, `$D9CD`, `&D9CD`, or `0xD9CD`; symbol names and `name+offset` expressions are also accepted.
 - Counts are decimal.
 
+The `e address byte [byte ...]` command edits memory while the CPU is paused. It writes through the normal BBC bus, so RAM, sideways RAM, ROM protection and memory-mapped hardware behave as they do for processor writes.
+
 See the [complete command reference](Debugger-Command-Reference).
 
 ![Debugger commands, breakpoint and watchpoint](images/debugger-commands.png)

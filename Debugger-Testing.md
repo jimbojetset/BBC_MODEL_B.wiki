@@ -75,6 +75,8 @@ Expected: both counts are zero and the debugger does not reopen itself because o
 
 Expected: all four commands display the same bytes. Verify command history, output scrolling, invalid-address errors, and count-range errors.
 
+While paused, enter `e 0241 FF` followed by `m 0241 1`. Expected: memory reports `$FF`. Enter `e 0241 00` to restore the original value. Start the CPU and try another `e` command; expected: it is rejected with `Pause the CPU before editing memory`. Also enter `e 0241 11 invalid`; expected: neither byte is written because the complete value list is validated first.
+
 ## 9. Hardware tabs
 
 Check every tab while paused, then run `ss`, `su`, `sv`, `sd`, and `st`. Expected: each command selects the correct tab and copies its state into command output.

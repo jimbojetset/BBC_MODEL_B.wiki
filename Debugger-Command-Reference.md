@@ -18,7 +18,18 @@ Commands are entered in the lower command pane. Commands and aliases are case-in
 | Command | Description |
 |---|---|
 | `m [address] [count]` or `memory ...` | Display memory. Default count: 32 bytes; maximum: 256. |
+| `e address byte [byte ...]` | Write one or more hexadecimal bytes through the normal BBC memory bus. Maximum: 256 bytes. |
 | `d [address] [count]` or `disassemble ...` | Disassemble instructions. Default count: 6; maximum: 32. |
+
+`e` requires the host CPU to be paused. Values accept the same `$`, `&`, and `0x` hexadecimal prefixes as addresses; unprefixed values are also hexadecimal. Writes to RAM change memory, writes to a selected sideways-RAM bank change that bank, writes to ROM are ignored by the emulated hardware, and writes to memory-mapped I/O retain their device side effects.
+
+```text
+e 0241 FF
+e 0400 41 42 43
+e screen_base FF 00 FF
+```
+
+All values are validated before the first byte is written. A malformed value therefore cannot leave a partially edited range.
 
 If the address is omitted, the corresponding pane's current address is used. Supplying an address also moves that pane to the address.
 
