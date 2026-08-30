@@ -153,3 +153,11 @@ Then test a missing file and a malformed symbol line. Expected: command output r
 Expected: the 384×288 preview updates from the emulator's completed framebuffer while running and after each step, retains the final completed frame while paused, and shows no colour-channel reversal or stretched pixels. The main display and preview must depict the same BBC frame.
 
 Return to the **CPU** tab. Expected: `P` remains hexadecimal, the eight flags appear as binary values under `N V - B D I Z C`, and the IRQ/CPU state appears to their right.
+
+## 16. Clipboard
+
+Click the memory pane and press **Ctrl+C** (or **Cmd+C**). Paste into a host text editor. Expected: all 20 visible rows are present with address, hexadecimal bytes, and ASCII. Repeat with disassembly and hardware; expected: all 20 decoded instructions or the selected hardware tab's visible state is copied.
+
+Run enough commands to create more than six output lines, click command output, and copy it. Expected: the clipboard contains the complete retained scrollback, including lines outside the visible six-line window.
+
+Copy `m 0241 1` from a host application, click command entry, and press **Ctrl+V** (or **Cmd+V**). Expected: the command appears but does not execute until **Enter** is pressed. Paste multiline text and confirm line breaks and tabs become spaces rather than executing multiple commands.

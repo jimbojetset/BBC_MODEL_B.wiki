@@ -104,6 +104,10 @@ See [Symbols and labels](Debugger-Symbols-and-Labels) for file formats and BeebA
 | Up | Recall an older command. |
 | Down | Move toward newer commands or a blank input line. |
 | Mouse wheel over output | Scroll command history. |
+| Ctrl+C / Cmd+C | Copy the selected text panel. Command output copies all retained scrollback. |
+| Ctrl+V / Cmd+V | Paste clipboard text into command entry without executing it. |
+
+Select a panel by clicking it before copying. Memory and disassembly produce plain-text versions of their 20 visible rows, including ASCII and decoded instructions respectively. The hardware panel copies the selected tab. The BBC display preview is image-only and is not placed on the text clipboard.
 
 ## Address syntax
 

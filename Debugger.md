@@ -102,6 +102,8 @@ The lower-left panel contains scrollable command output and a command-entry line
 - Press **Enter** to execute a command.
 - Use **Up** and **Down** to move through command history.
 - Use the mouse wheel over the output pane to review earlier output.
+- Click the memory, disassembly, hardware, or command-output panel and press **Ctrl+C** (or **Cmd+C**) to copy it as text. Memory and disassembly copy all 20 visible rows; hardware copies the selected tab's visible state; command output copies its complete retained scrollback rather than only the six visible lines.
+- Click the command-entry line and press **Ctrl+V** (or **Cmd+V**) to paste clipboard text. Line breaks and tabs are converted to spaces so pasted text remains one command and is never executed automatically.
 - Addresses are hexadecimal and may be written as `D9CD`, `$D9CD`, `&D9CD`, or `0xD9CD`; symbol names and `name+offset` expressions are also accepted.
 - Counts are decimal.
 
