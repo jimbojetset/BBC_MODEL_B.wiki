@@ -1,0 +1,147 @@
+# Debugger manual
+
+The debugger is a separate SDL window for inspecting and controlling the emulated host 6502. It provides memory and disassembly views, execution control, breakpoints, memory watchpoints, a command pane, and read-only views of BBC Micro hardware.
+
+![Debugger window overview](images/debugger-overview.png)
+
+## Opening and closing the debugger
+
+Open the debugger using either:
+
+- **Debugger** on the emulator's menu bar; or
+- **Ctrl+Home** while the main emulator window has keyboard focus.
+
+Opening the debugger pauses the host 6502 and places the current program counter at the top of the disassembly pane. While the debugger is open, the main window's **Debugger** menu item is disabled.
+
+Close it using the window's close button. Closing the debugger:
+
+- clears all execution breakpoints and data watchpoints;
+- removes temporary step-over and step-out stops; and
+- resumes normal emulation.
+
+This clearing behaviour prevents an old breakpoint from immediately reopening a debugger that the user has deliberately closed.
+
+## Window layout
+
+### Execution toolbar
+
+The toolbar controls the host 6502:
+
+| Button | Key | Action |
+|---|---:|---|
+| Run | F5 | Resume execution. |
+| Break | F6 | Pause execution. |
+| Step | F10 | Execute one 6502 instruction. |
+| Over | F11 | Execute a `JSR` and stop at the following instruction. On other opcodes it performs a single step. |
+| Out | Shift+F11 | Run until the current subroutine returns to its caller. |
+
+The right side reports the number of permanent execution breakpoints and data watchpoints. Step-over and step-out use temporary breakpoints and do not increase the permanent count.
+
+### Memory pane
+
+The left pane displays memory as hexadecimal bytes with an ASCII interpretation.
+
+- Click the address field, type a four-digit hexadecimal address, and press **Enter**.
+- Press **Escape** while editing to cancel the address change.
+- Use the mouse wheel over the pane to move through memory.
+
+Debugger inspection is non-destructive. In particular, displaying the memory-mapped I/O area does not acknowledge interrupts or consume bytes from hardware FIFOs; harmless backing bytes are shown for I/O locations.
+
+### Disassembly pane
+
+The centre pane decodes host 6502 instructions. The blue row and arrow identify the current program counter.
+
+- Click the address field to enter a hexadecimal address.
+- Click **PC** to return immediately to the current program counter.
+- Use the mouse wheel to move through decoded instructions.
+- Click an instruction's left gutter to toggle an execution breakpoint.
+- Press **F9** to toggle a breakpoint at the first displayed disassembly address.
+
+A red circle marks a permanent breakpoint. An amber circle marks a temporary breakpoint used internally by step-over or step-out.
+
+### CPU and hardware pane
+
+The right pane contains six tabs:
+
+| Tab | Contents |
+|---|---|
+| CPU | Host registers, processor flags, IRQ line and run state. |
+| SYS | System 6522 VIA ports, data-direction registers, timers, control registers, interrupt state, IC32 latch, VSYNC and screen-memory window. |
+| USER | User 6522 VIA ports, timers, interrupt state, printer state and external port-B input. |
+| VIDEO | Video ULA control, selected CRTC register, CRTC registers R0–R15 and current beam counters. |
+| DISC | State of the selected Intel 8271 or WD1770 controller. |
+| TUBE | Tube ULA status, FIFO levels and interrupt/reset lines, or `Tube disabled`. |
+
+These displays use internal read-only snapshots rather than reading SHEILA registers, so viewing them cannot alter emulated hardware state.
+
+![System VIA hardware view](images/debugger-hardware.png)
+
+### Command output and entry
+
+The lower panel contains scrollable command output and a command-entry line beginning with `>`.
+
+- Type `help` for a concise command summary.
+- Press **Enter** to execute a command.
+- Use **Up** and **Down** to move through command history.
+- Use the mouse wheel over the output pane to review earlier output.
+- Addresses are hexadecimal and may be written as `D9CD`, `$D9CD`, `&D9CD`, or `0xD9CD`.
+- Counts are decimal.
+
+See the [complete command reference](Debugger-Command-Reference).
+
+![Debugger commands, breakpoint and watchpoint](images/debugger-commands.png)
+
+### Status bar
+
+The bottom line reports whether the CPU is running or paused, why it stopped, the current program counter, and the total host CPU cycle count.
+
+## Execution control in detail
+
+### Single step
+
+**F10** or `n` executes exactly one complete host 6502 instruction. `n count` repeats this operation for a decimal number of instructions.
+
+### Step over
+
+When the current opcode is `JSR`, **F11** or `over` places a temporary breakpoint at the instruction following the three-byte call and resumes execution. It therefore follows all code executed by the subroutine but presents the operation as one debugger step.
+
+If the current instruction is not `JSR`, step-over behaves like single-step.
+
+### Step out
+
+**Shift+F11** or `out` reads the return address from the real emulated 6502 stack, places a temporary breakpoint immediately after the caller's `JSR`, and resumes execution.
+
+Step-out requires a valid subroutine return address on the stack. It should be used while stopped inside a routine entered by `JSR`; using it during interrupt handling or where software has repurposed the stack may not identify the intended caller.
+
+## Breakpoints
+
+An execution breakpoint stops before the instruction at its address runs. Breakpoints can be toggled in the disassembly gutter, with **F9**, or using `b`.
+
+Entering the same single-address `b` command twice toggles that breakpoint off. A range command adds a breakpoint at every address in the inclusive range. Use `bc` to clear all execution breakpoints without clearing watchpoints.
+
+When execution resumes from a breakpoint, the CPU is allowed to execute the stopped instruction once rather than immediately stopping on the same breakpoint again.
+
+## Data watchpoints
+
+Watchpoints stop after a watched bus access has completed and before the next instruction begins. This preserves correct 6502 instruction atomicity: the debugger never leaves a read-modify-write instruction or peripheral access half-finished.
+
+- `wr address [end]` watches reads.
+- `ww address [end]` watches writes.
+- `wc` clears all watchpoints.
+
+Repeating an identical watchpoint command toggles that watchpoint off. The stop message reports the access type, address, byte value, and address of the instruction responsible.
+
+Read watchpoints observe genuine 6502 bus activity, including opcode and operand fetches. Watching an address containing executing code can therefore stop on the instruction fetch itself.
+
+## Hardware inspection
+
+Hardware tabs update from the emulated devices' internal state. The same information can be sent to command output using `ss`, `su`, `sv`, `sd`, and `st`. This is useful when comparing state before and after a single instruction or retaining values in the scrollback.
+
+For suggested investigations, see [practical debugging examples](Debugger-Practical-Examples). To verify debugger behaviour after a change, use the [functional test guide](Debugger-Testing).
+
+## Current limitations
+
+- The debugger controls the host NMOS 6502, not the optional Tube parasite processor.
+- Symbols and source-level conveniences are planned for phase 9 and are not yet available.
+- Disassembly uses hexadecimal addresses until symbol support is implemented.
+- Step-out derives its target from the current hardware stack; it does not maintain a speculative high-level call stack.

@@ -1,0 +1,85 @@
+# Debugger command reference
+
+Commands are entered in the lower command pane. Commands and aliases are case-insensitive. Addresses are hexadecimal; counts are decimal.
+
+## Execution
+
+| Command | Description |
+|---|---|
+| `run` or `g` | Resume host 6502 execution. |
+| `pause` | Pause and report the current PC. |
+| `n [count]` or `step [count]` | Execute one or more instructions. Count range: 1–10,000. |
+| `o` or `over` | Step over `JSR`; otherwise single-step. |
+| `out` | Run until the current subroutine returns. |
+| `r` or `regs` | Print PC, A, X, Y, SP, P and decoded flags. |
+
+## Memory and disassembly
+
+| Command | Description |
+|---|---|
+| `m [address] [count]` or `memory ...` | Display memory. Default count: 32 bytes; maximum: 256. |
+| `d [address] [count]` or `disassemble ...` | Disassemble instructions. Default count: 6; maximum: 32. |
+
+If the address is omitted, the corresponding pane's current address is used. Supplying an address also moves that pane to the address.
+
+Examples:
+
+```text
+m 0400 64
+m &FE40 16
+d D9CD 12
+d 0xFFF4 4
+```
+
+## Execution breakpoints
+
+| Command | Description |
+|---|---|
+| `b address` or `breakpoint address` | Toggle one execution breakpoint. |
+| `b start end` | Add a breakpoint at every address in the inclusive range. |
+| `bc` | Clear all execution breakpoints. |
+
+## Data watchpoints
+
+| Command | Description |
+|---|---|
+| `wr address [end]` | Toggle a read watchpoint or inclusive range. |
+| `ww address [end]` | Toggle a write watchpoint or inclusive range. |
+| `wc` | Clear every read and write watchpoint. |
+| `clear` | Clear all execution breakpoints and data watchpoints. |
+
+Repeating exactly the same `wr` or `ww` range removes it. Overlapping ranges remain separate watchpoints and are counted separately.
+
+## Hardware state
+
+| Command | Selected tab and output |
+|---|---|
+| `ss` | System 6522 VIA. |
+| `su` | User 6522 VIA. |
+| `sv` | CRTC and Video ULA. |
+| `sd` | Active Intel 8271 or WD1770 disc controller. |
+| `st` | Tube ULA, or Tube-disabled status. |
+
+Each command selects the matching hardware tab and copies its current state into command-output history.
+
+## Help and history
+
+| Input | Description |
+|---|---|
+| `help` or `?` | Show the compact command summary. |
+| Up | Recall an older command. |
+| Down | Move toward newer commands or a blank input line. |
+| Mouse wheel over output | Scroll command history. |
+
+## Address syntax
+
+All of these forms identify hexadecimal address `$D9CD`:
+
+```text
+D9CD
+$D9CD
+&D9CD
+0xD9CD
+```
+
+An unprefixed value is still hexadecimal. Thus `m 1000` means address `$1000`, not decimal 1000.
