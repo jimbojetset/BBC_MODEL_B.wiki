@@ -84,7 +84,7 @@ The lower panel contains scrollable command output and a command-entry line begi
 - Press **Enter** to execute a command.
 - Use **Up** and **Down** to move through command history.
 - Use the mouse wheel over the output pane to review earlier output.
-- Addresses are hexadecimal and may be written as `D9CD`, `$D9CD`, `&D9CD`, or `0xD9CD`.
+- Addresses are hexadecimal and may be written as `D9CD`, `$D9CD`, `&D9CD`, or `0xD9CD`; symbol names and `name+offset` expressions are also accepted.
 - Counts are decimal.
 
 See the [complete command reference](Debugger-Command-Reference).
@@ -133,6 +133,28 @@ Repeating an identical watchpoint command toggles that watchpoint off. The stop 
 
 Read watchpoints observe genuine 6502 bus activity, including opcode and operand fetches. Watching an address containing executing code can therefore stop on the instruction fetch itself.
 
+## Symbols and labels
+
+The debugger includes names for documented MOS calls, MOS RAM vectors, both 6522 VIAs, the CRTC and Video ULA, disc interfaces, and the Tube ULA. Exact built-in names appear automatically in disassembly:
+
+```text
+LDA SYSVIA_IER
+JSR OSBYTE
+```
+
+External program symbols can be loaded with `sl path`. They add labels to instruction addresses, replace numeric branch and call targets, and can be used anywhere a command or pane accepts an address:
+
+```text
+d game_loop
+b game_loop
+ww player_score
+m screen_base
+```
+
+External names take precedence while loaded. `sc` unloads them without removing built-in BBC symbols. See [Symbols and labels](Debugger-Symbols-and-Labels) for supported formats, BeebAsm instructions, lookup commands, and precedence rules.
+
+![Debugger showing built-in and external symbols](images/debugger-symbols.png)
+
 ## Hardware inspection
 
 Hardware tabs update from the emulated devices' internal state. The same information can be sent to command output using `ss`, `su`, `sv`, `sd`, and `st`. This is useful when comparing state before and after a single instruction or retaining values in the scrollback.
@@ -142,6 +164,5 @@ For suggested investigations, see [practical debugging examples](Debugger-Practi
 ## Current limitations
 
 - The debugger controls the host NMOS 6502, not the optional Tube parasite processor.
-- Symbols and source-level conveniences are planned for phase 9 and are not yet available.
-- Disassembly uses hexadecimal addresses until symbol support is implemented.
+- Symbols map names to addresses, but source-file line mapping and source-level stepping are not available.
 - Step-out derives its target from the current hardware stack; it does not maintain a speculative high-level call stack.

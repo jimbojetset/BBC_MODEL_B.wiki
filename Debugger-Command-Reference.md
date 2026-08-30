@@ -62,6 +62,29 @@ Repeating exactly the same `wr` or `ww` range removes it. Overlapping ranges rem
 
 Each command selects the matching hardware tab and copies its current state into command-output history.
 
+## Symbols
+
+| Command | Description |
+|---|---|
+| `sl path` or `symbols-load path` | Load an external symbol file, replacing the previous external set. Quote paths containing spaces. |
+| `sc` or `symbols-clear` | Unload external symbols; built-in BBC symbols remain. |
+| `symbols [filter]` | List symbols, optionally restricting names by a case-insensitive substring. At most 100 matches are displayed. |
+| `symbol name/address` | Resolve a name, numeric address, or symbol expression. |
+
+Examples:
+
+```text
+sl /Users/me/project/game.labels
+sl "/Users/me/My Project/game.sym"
+symbols OS
+symbols SYSVIA
+symbol OSBYTE
+symbol game_loop+$10
+sc
+```
+
+See [Symbols and labels](Debugger-Symbols-and-Labels) for file formats and BeebAsm generation.
+
 ## Help and history
 
 | Input | Description |
@@ -83,3 +106,12 @@ $D9CD
 ```
 
 An unprefixed value is still hexadecimal. Thus `m 1000` means address `$1000`, not decimal 1000.
+
+An address argument may instead be a symbol or a symbol plus/minus a hexadecimal offset:
+
+```text
+d OSBYTE
+b game_loop
+m table+$20
+ww player_score-1 player_score+1
+```

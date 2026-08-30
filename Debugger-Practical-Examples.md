@@ -1,6 +1,6 @@
 # Practical debugger examples
 
-These examples use raw addresses because symbol support is planned for phase 9.
+Raw addresses and symbol names may be freely mixed in debugger commands.
 
 ## Find code changing screen memory
 
@@ -51,13 +51,29 @@ Enter `sd` before and after stepping an instruction that accesses the controller
 
 ## Examine MOS code
 
+Built-in MOS symbols make entry points immediately usable:
+
 ```text
-d FFF4 12
-b FFF4
+d OSBYTE 12
+b OSBYTE
 run
 ```
 
-This disassembles and then stops at a known MOS entry point. The current debugger displays addresses only. Phase 9 will allow stable entry points such as `$FFF4` to be displayed and entered by symbolic name.
+The debugger stops at `$FFF4` and labels exact references to the entry point as `OSBYTE`.
+
+## Debug your own labelled program
+
+Generate or write a symbol file, then load it before setting stops:
+
+```text
+sl /path/to/game.labels
+symbols player
+b game_loop
+ww player_score
+run
+```
+
+After a watchpoint stop, branch targets close to an external label appear as offsets such as `game_loop+$1A`. Use `sc` before loading a different program if no replacement file is ready.
 
 ## Recover from an overly broad stop condition
 

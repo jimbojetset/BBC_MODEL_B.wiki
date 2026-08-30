@@ -94,3 +94,49 @@ Expected: viewing state does not acknowledge an interrupt, consume disc data, or
 3. Press **F6** after a short interval.
 
 Expected: status changes from `RUNNING` back to `PAUSED`, cycle count increases, and the views update to the new PC and hardware state.
+
+## 12. Built-in symbols
+
+Enter:
+
+```text
+symbol OSBYTE
+d OSBYTE 4
+m SYSVIA_IFR 1
+symbols SYSVIA
+```
+
+Expected: `OSBYTE` resolves to `$FFF4`, disassembly starts there, the memory pane moves to `$FE4D`, and the filtered list contains system VIA registers. Disassembly of exact MOS and hardware references uses their names.
+
+## 13. External symbol files
+
+Create a small file:
+
+```text
+game_loop = &1900
+0400 screen_base
+player_score 0070
+```
+
+Load and exercise it:
+
+```text
+sl /path/to/test.sym
+d game_loop
+m screen_base 8
+b game_loop
+ww player_score
+symbol game_loop+$5
+```
+
+Expected: all commands accept the names, the instruction at `$1900` is prefixed `game_loop:`, and lookup reports `game_loop+$5` at `$1905`.
+
+Enter `sc`. Expected: the three external names disappear, built-in `OSBYTE` still resolves, and disassembly no longer displays the external labels.
+
+Repeat with a real file produced by `beebasm -d -labels output.labels`. Expected: its Swift-style decimal label data loads without conversion.
+
+## 14. Symbol precedence and error handling
+
+Load an external file that defines `OSBYTE` at a test address. Expected: the external definition is used until `sc`; unloading restores built-in `$FFF4`.
+
+Then test a missing file and a malformed symbol line. Expected: command output reports the problem, the debugger remains open, and the previously loaded external set remains unchanged.
