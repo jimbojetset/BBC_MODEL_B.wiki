@@ -28,10 +28,10 @@ After stopping, select **SYS** or enter `ss`. This captures the VIA state withou
 
 Pause at a `JSR` instruction, then choose one of two approaches:
 
-- **F11** executes the complete call and stops at the following instruction.
-- **F10** enters the subroutine; later use **Shift+F11** to return to the caller.
+- **F9** executes the complete call and stops at the following instruction.
+- **F10** enters the subroutine; later use **Shift+F9** to return to the caller.
 
-Use **F10** inside the routine when individual register or flag changes matter. Use **F11** when the routine is already trusted and only its result matters.
+Use **F10** inside the routine when individual register or flag changes matter. Use **F9** when the routine is already trusted and only its result matters.
 
 ## Investigate an interrupt loop
 

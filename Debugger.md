@@ -34,8 +34,8 @@ The toolbar controls the host 6502:
 | Run | F5 | Resume execution. |
 | Break | F6 | Pause execution. |
 | Step | F10 | Execute one 6502 instruction. |
-| Over | F11 | Execute a `JSR` and stop at the following instruction. On other opcodes it performs a single step. |
-| Out | Shift+F11 | Run until the current subroutine returns to its caller. |
+| Over | F9 | Execute a `JSR` and stop at the following instruction. On other opcodes it performs a single step. |
+| Out | Shift+F9 | Run until the current subroutine returns to its caller. |
 
 Hold **Ctrl** while pointing at any toolbar button to display a fuller description of its action.
 
@@ -59,7 +59,7 @@ The centre pane decodes host 6502 instructions. The blue row and arrow identify 
 - Click **PC** to return immediately to the current program counter.
 - Use the mouse wheel to move through decoded instructions.
 - Click an instruction's left gutter to toggle an execution breakpoint.
-- Press **F9** to toggle a breakpoint at the first displayed disassembly address.
+- Use `b address` to toggle an execution breakpoint without the mouse.
 
 A red circle marks a permanent breakpoint. An amber circle marks a temporary breakpoint used internally by step-over or step-out.
 
@@ -95,7 +95,7 @@ The preview:
 - refreshes from completed frames while the emulator runs;
 - shows the frame currently being constructed when execution is paused;
 - marks the paused raster position with a small radial white indicator; and
-- updates the partial frame and marker after **F10**, **F11**, or **Shift+F11** advances execution.
+- updates the partial frame and marker after **F10**, **F9**, or **Shift+F9** advances execution.
 
 The marker uses the renderer's bitmap coordinates. These are distinct from the `CRTC H` and `V` values on the **VIDEO** tab, which are 6845 character timing counters rather than literal pixel coordinates. Pressing **F5** or entering `run` removes the marker and returns both windows to normal completed-frame presentation.
 
@@ -132,19 +132,19 @@ The bottom line reports whether the CPU is running or paused, why it stopped, th
 
 ### Step over
 
-When the current opcode is `JSR`, **F11** or `over` places a temporary breakpoint at the instruction following the three-byte call and resumes execution. It therefore follows all code executed by the subroutine but presents the operation as one debugger step.
+When the current opcode is `JSR`, **F9** or `over` places a temporary breakpoint at the instruction following the three-byte call and resumes execution. It therefore follows all code executed by the subroutine but presents the operation as one debugger step.
 
 If the current instruction is not `JSR`, step-over behaves like single-step.
 
 ### Step out
 
-**Shift+F11** or `out` reads the return address from the real emulated 6502 stack, places a temporary breakpoint immediately after the caller's `JSR`, and resumes execution.
+**Shift+F9** or `out` reads the return address from the real emulated 6502 stack, places a temporary breakpoint immediately after the caller's `JSR`, and resumes execution.
 
 Step-out requires a valid subroutine return address on the stack. It should be used while stopped inside a routine entered by `JSR`; using it during interrupt handling or where software has repurposed the stack may not identify the intended caller.
 
 ## Breakpoints
 
-An execution breakpoint stops before the instruction at its address runs. Breakpoints can be toggled in the disassembly gutter, with **F9**, or using `b`.
+An execution breakpoint stops before the instruction at its address runs. Breakpoints can be toggled in the disassembly gutter or using `b`.
 
 Entering the same single-address `b` command twice toggles that breakpoint off. A range command adds a breakpoint at every address in the inclusive range. Use `bc` to clear all execution breakpoints without clearing watchpoints.
 

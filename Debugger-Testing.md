@@ -33,11 +33,11 @@ Expected: exactly three additional complete instructions execute and command out
 ## 4. Step over and out
 
 1. Stop on a displayed `JSR` instruction and record the following address.
-2. Press **F11**.
+2. Press **F9**.
 
-Expected: execution stops at the following address with `STEP OVER COMPLETE`. Repeat **F11** on a non-`JSR`; it should single-step.
+Expected: execution stops at the following address with `STEP OVER COMPLETE`. Repeat **F9** on a non-`JSR`; it should single-step.
 
-Next use **F10** on a `JSR` to enter it, then press **Shift+F11**. Expected: execution stops immediately after the caller's `JSR` with `STEP OUT COMPLETE`.
+Next use **F10** on a `JSR` to enter it, then press **Shift+F9**. Expected: execution stops immediately after the caller's `JSR` with `STEP OUT COMPLETE`.
 
 ## 5. Execution breakpoints
 
@@ -158,7 +158,7 @@ Then test a missing file and a malformed symbol line. Expected: command output r
 2. Confirm the preview beneath the hardware panel matches the main emulator display and retains a 4:3 aspect ratio.
 3. Press **F6** and confirm that both windows show the partially constructed raster frame with one small radial white marker at the current beam position.
 4. Press **F10** repeatedly and confirm that the partial frame and marker advance without leaving old marker trails.
-5. Exercise **F11** and **Shift+F11** from suitable code and confirm that their final paused displays reflect the video cycles executed.
+5. Exercise **F9** and **Shift+F9** from suitable code and confirm that their final paused displays reflect the video cycles executed.
 6. Press **F5** and confirm that the marker disappears immediately and normal completed-frame display resumes.
 
 Expected: the 384×288 preview follows completed frames while running and the in-progress framebuffer while paused. Its marker has a bright centre and progressively dimmer edge, moves after stepping, never accumulates, and is absent while running. The main display and preview must depict the same BBC frame with no colour-channel reversal or stretched pixels.
