@@ -15,6 +15,5 @@ Debugger reference material:
 - [Command reference](Debugger-Command-Reference)
 - [Symbols and labels](Debugger-Symbols-and-Labels)
 - [Practical debugging examples](Debugger-Practical-Examples)
-- [Debugger functional tests](Debugger-Testing)
 
 The [source repository](https://github.com/jimbojetset/BBC_MODEL_B) contains the latest code, README, release history, and licence information.
