@@ -11,7 +11,7 @@ Open the debugger using either:
 - **Debugger** on the emulator's menu bar; or
 - **Ctrl+Home** while the main emulator window has keyboard focus.
 
-Opening the debugger pauses the host 6502 and places the current program counter at the top of the disassembly pane. While the debugger is open, the main window's **Debugger** menu item is disabled.
+Opening the debugger leaves the host 6502 running. Press **F6** or enter `pause` when a stable machine state is required; the current program counter is then highlighted in the disassembly pane. While the debugger is open, the main window's **Debugger** menu item is disabled.
 
 Close it using the window's close button. Closing the debugger:
 
@@ -72,7 +72,7 @@ The right pane contains six tabs:
 | CPU | Host registers, processor flags, IRQ line and run state. |
 | SYS | System 6522 VIA ports, data-direction registers, timers, control registers, interrupt state, IC32 latch, VSYNC and screen-memory window. |
 | USER | User 6522 VIA ports, timers, interrupt state, printer state and external port-B input. |
-| VIDEO | Video ULA control, selected CRTC register, CRTC registers R0–R15 and current beam counters. |
+| VIDEO | Video ULA control, selected CRTC register, CRTC registers R0–R15, CRTC horizontal and vertical counters, raster counter and memory address. |
 | DISC | State of the selected Intel 8271 or WD1770 controller. |
 | TUBE | Tube ULA status, FIFO levels and interrupt/reset lines, or `Tube disabled`. |
 
@@ -86,17 +86,20 @@ After a step or run-to-stop operation, register values and individual flag bits 
 
 ### BBC display preview
 
-The unlabelled panel below the hardware view contains a 384×288 preview of the emulator's 768×576 display framebuffer: exactly half the native width and height. It reuses the completed frame already rendered for the main emulator window rather than running a second BBC video renderer.
+The unlabelled panel below the hardware view contains a 384×288 preview of the emulator's 768×576 display framebuffer: exactly half the native width and height. It reuses the frame rendered for the main emulator window rather than running a second BBC video renderer.
 
 The preview:
 
 - preserves the 4:3 aspect ratio;
 - uses high-quality filtered downscaling;
-- refreshes continuously while the emulator runs;
-- updates after stepping; and
-- retains the last completed frame while execution is paused.
+- refreshes from completed frames while the emulator runs;
+- shows the frame currently being constructed when execution is paused;
+- marks the paused raster position with a small radial white indicator; and
+- updates the partial frame and marker after **F10**, **F11**, or **Shift+F11** advances execution.
 
-It is intended to correlate machine state with visible output while debugging. The main emulator window remains the authoritative full-size display.
+The marker uses the renderer's bitmap coordinates. These are distinct from the `CRTC H` and `V` values on the **VIDEO** tab, which are 6845 character timing counters rather than literal pixel coordinates. Pressing **F5** or entering `run` removes the marker and returns both windows to normal completed-frame presentation.
+
+The preview is intended to correlate machine state with visible output while debugging. The main emulator window remains the authoritative full-size display.
 
 ### Command output and entry
 
@@ -125,7 +128,7 @@ The bottom line reports whether the CPU is running or paused, why it stopped, th
 
 ### Single step
 
-**F10** or `n` executes exactly one complete host 6502 instruction. `n count` repeats this operation for a decimal number of instructions.
+**F10** or `n` executes exactly one complete host 6502 instruction. `n count` repeats this operation for a decimal number of instructions. Video and other cycle-driven hardware advance with the instruction, so the paused partial frame and raster marker update accordingly.
 
 ### Step over
 

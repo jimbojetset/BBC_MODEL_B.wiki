@@ -6,9 +6,10 @@ Use these checks after changing debugger, CPU-loop, memory-map or hardware-inspe
 
 1. Start the emulator normally.
 2. Open **Debugger** from the menu.
-3. Confirm the host CPU reports `PAUSED` and the highlighted disassembly address matches the status-bar PC.
-4. Confirm the main window's **Debugger** menu item is disabled.
-5. Close the debugger using its window close button.
+3. Confirm the host CPU continues to report `RUNNING`.
+4. Press **F6**, then confirm the CPU reports `PAUSED` and the highlighted disassembly address matches the status-bar PC.
+5. Confirm the main window's **Debugger** menu item is disabled.
+6. Close the debugger using its window close button.
 
 Expected: the debugger closes, normal emulation resumes, and the menu item becomes available again. Repeat using **Ctrl+Home** to open it.
 
@@ -22,7 +23,7 @@ Expected: no tooltip appears without **Ctrl**. While **Ctrl** is held, a descrip
 
 ## 3. Single-step accuracy
 
-1. Record the highlighted PC.
+1. Press **F6** to pause execution, then record the highlighted PC.
 2. Press **F10** once.
 3. Confirm the PC advances by the displayed instruction length or changes to the instruction's branch/jump target.
 4. Enter `n 3`.
@@ -155,10 +156,14 @@ Then test a missing file and a malformed symbol line. Expected: command output r
 
 1. Open the debugger after the BBC has reached a visible prompt or game screen.
 2. Confirm the preview beneath the hardware panel matches the main emulator display and retains a 4:3 aspect ratio.
-3. Press **F5**, allow the display to change, then press **F6**.
-4. Single-step through code that alters screen memory or video state.
+3. Press **F6** and confirm that both windows show the partially constructed raster frame with one small radial white marker at the current beam position.
+4. Press **F10** repeatedly and confirm that the partial frame and marker advance without leaving old marker trails.
+5. Exercise **F11** and **Shift+F11** from suitable code and confirm that their final paused displays reflect the video cycles executed.
+6. Press **F5** and confirm that the marker disappears immediately and normal completed-frame display resumes.
 
-Expected: the 384×288 preview updates from the emulator's completed framebuffer while running and after each step, retains the final completed frame while paused, and shows no colour-channel reversal or stretched pixels. The main display and preview must depict the same BBC frame.
+Expected: the 384×288 preview follows completed frames while running and the in-progress framebuffer while paused. Its marker has a bright centre and progressively dimmer edge, moves after stepping, never accumulates, and is absent while running. The main display and preview must depict the same BBC frame with no colour-channel reversal or stretched pixels.
+
+Select the **VIDEO** tab while paused. Expected: the line is labelled `CRTC H ... V ...`, followed by the raster counter and memory address. `H` and `V` are CRTC timing counters; the visual marker identifies the separate bitmap raster position.
 
 Return to the **CPU** tab. Expected: `P` remains hexadecimal, the eight flags appear as binary values under `N V - B D I Z C`, and the IRQ/CPU state appears to their right.
 
