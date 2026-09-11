@@ -12,7 +12,7 @@ Inspect and control the host 6502 with disassembly, memory search, sideways-bank
 
 ## [Turtle floor guide](Turtle)
 
-Set up Acornsoft Logo, draw with four pen colours on a 3 m floor, choose zoom presets, load a dimmed custom reference grid, and export drawings.
+Set up Acornsoft Logo, draw with four pen colours on a 3 m floor, choose zoom presets, load a dimmed custom reference grid, accelerate drawing with Max speed, sound the hooter, and export drawings.
 
 Debugger reference material:
 

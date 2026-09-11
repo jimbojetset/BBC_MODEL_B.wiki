@@ -213,9 +213,9 @@ Draft text runs at 160 characters per second. ESC/P bit-image graphics use an 80
 
 ## Turtle drawing floor
 
-The separate, fixed-size SDL Turtle window provides a 3 m floor with 2 m and 1 m zoom presets, a faint 0.25 m grid, four pen colours, clean PNG exports and custom reference backgrounds. It renders text at native display density and animates the 300 mm turtle smoothly. Enable it through **Peripherals → Turtle**; reopen a hidden window with **View → Turtle drawing floor**, which is disabled while the turtle is detached.
+The separate, fixed-size SDL Turtle window provides a 3 m floor with 2 m and 1 m zoom presets, a faint 0.25 m grid, four pen colours, clean PNG exports and custom reference backgrounds. The **Size** controls align above the pen buttons; the highlighted **Max speed** toggle beside **Clear** targets up to 10× wheel and pen speed while preserving polled encoder feedback. Actual acceleration depends on Logo’s overhead. The original `HOOT` command now produces speaker audio at its normal pitch, including during accelerated drawing. It renders text at native display density and animates the 300 mm turtle smoothly. Enable it through **Peripherals → Turtle**; reopen a hidden window with **View → Turtle drawing floor**, which is disabled while the turtle is detached.
 
-See the [Turtle floor guide](Turtle) for the required ROMs, driver commands, a rosette example, custom-grid controls, save-state support and hardware limitations.
+See the [Turtle floor guide](Turtle) for the required ROMs, driver commands, a rosette example, custom-grid controls, Max speed, hooter audio, save-state support and hardware limitations.
 
 ## Optional hardware
 
