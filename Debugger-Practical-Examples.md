@@ -85,3 +85,20 @@ run
 ```
 
 `clear` removes execution breakpoints and data watchpoints together. Closing the debugger also clears all stop conditions and resumes the emulator.
+
+## Inspect a change and step back
+
+1. Enable **Undo** before running to a breakpoint, or while already paused.
+2. Use **Step** to execute a few instructions and inspect changed registers/memory.
+3. Press **F8** to restore the state before the latest recorded action.
+4. Use **Start** to return to the starting breakpoint or paused state.
+
+Stepping forward after Back creates a new path. Run ends the current Back history. The modem and printer must be disabled and no tape may be mounted for this version.
+
+## Find a message or opcode sequence
+
+Select MEMORY and enter `"HELLO"` in **Find:**, or `A9 00` for an opcode/data sequence. Press Enter, then use **<** and **>** to visit matches. To inspect ROM contents without changing ROMSEL, select SIDEWAYS and a populated bank before searching.
+
+## Review the path to a stop
+
+Enable **HISTORY → Record** before running. After a breakpoint, scroll back through the trace and select a row for flags and cycles. Double-click an address to open its disassembly. Use **STACK** to inspect raw stack bytes alongside the trace. History records past operations; only Undo/Back restores machine state.

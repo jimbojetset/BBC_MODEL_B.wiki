@@ -1,6 +1,6 @@
 # Debugger manual
 
-The debugger is a separate SDL window for inspecting and controlling the emulated host 6502. It provides memory and disassembly views, execution control, breakpoints, memory watchpoints, a command pane, and read-only views of BBC Micro hardware.
+The debugger is a separate SDL window for inspecting and controlling the emulated host 6502. It provides memory search and sideways-bank inspection, disassembly and recent instruction history, stack inspection, execution control with optional backward stepping, breakpoints, memory watchpoints, a command pane, and read-only views of BBC Micro hardware.
 
 ![Debugger window overview](images/debugger-overview.png)
 
@@ -11,7 +11,7 @@ Open the debugger using either:
 - **Debugger** on the emulator's menu bar; or
 - **Ctrl+Home** while the main emulator window has keyboard focus.
 
-Opening the debugger leaves the host 6502 running. Press **F6** or enter `pause` when a stable machine state is required; the current program counter is then highlighted in the disassembly pane. While the debugger is open, the main window's **Debugger** menu item is disabled.
+Opening the debugger leaves the host 6502 running. Press **F6** or enter `pause` when a stable machine state is required; the current program counter is then brought into view and highlighted, just as if Break were followed by PC. While the debugger is open, the main window's **Debugger** menu item is disabled.
 
 Close it using the window's close button. Closing the debugger:
 
@@ -36,6 +36,11 @@ The toolbar controls the host 6502:
 | Step | F10 | Execute one 6502 instruction. |
 | Over | F9 | Execute a `JSR` and stop at the following instruction. On other opcodes it performs a single step. |
 | Out | Shift+F9 | Run until the current subroutine returns to its caller. |
+| Undo OFF / ON | — | Enable or disable snapshot recording for backward stepping. |
+| Back | F8 | Restore the state before the previous recorded step action. |
+| Start | — | Restore the starting paused state or breakpoint. |
+
+**Step**, **Over** and **Out** remain highlighted for as long as their mouse button or keyboard shortcut is held. Disassembly follows each completed step, including jumps and branches.
 
 Hold **Ctrl** while pointing at any toolbar button to display a fuller description of its action.
 
@@ -43,11 +48,24 @@ The right side reports the number of permanent execution breakpoints and data wa
 
 ### Memory pane
 
-The left pane displays memory as hexadecimal bytes with an ASCII interpretation.
+The left pane has **MEMORY** and **SIDEWAYS** tabs, with hexadecimal bytes and an ASCII interpretation.
 
-- Click the address field, type a four-digit hexadecimal address, and press **Enter**.
-- Press **Escape** while editing to cancel the address change.
-- Use the mouse wheel over the pane to move through memory.
+The **Find:** field accepts:
+
+| Input | Action |
+|---|---|
+| `0400`, `$0400`, or a symbol | Navigate to an address. |
+| `A9 00` | Search for a byte sequence. |
+| `? FF` | Search for a single byte. |
+| `"HELLO WORLD"` | Search for case-sensitive ASCII text. |
+
+Press **Enter** to search from the displayed address; use **<** and **>** for previous and next matches. Matching bytes are highlighted and results or input errors appear in command output. **Ctrl+V** pastes into the field and **Escape** cancels editing. Mouse-wheel scrolling moves through memory.
+
+MEMORY searches wrap through the mapped 64 KB address space, skipping FRED, JIM and SHEILA. A match cannot cross `$FFFF` to `$0000`.
+
+In **SIDEWAYS**, choose a populated ROM/RAM bank with the hexadecimal **0–F** buttons. Empty sockets are dimmed and cannot be selected; the initial selection is **F**. The header shows the bank's status and title. Inspection is limited to `$8000–$BFFF` and does not change ROMSEL. Search, previous/next, scrolling and copying all operate on the inspected bank. Each memory tab retains its address; changing banks clears the previous search and change highlights. Commands `m` and `e` return to mapped MEMORY.
+
+![Debugger inspecting BASIC in sideways bank F](images/debugger-sideways.png)
 
 Debugger inspection is non-destructive. In particular, displaying the memory-mapped I/O area does not acknowledge interrupts or consume bytes from hardware FIFOs; harmless backing bytes are shown for I/O locations.
 
@@ -65,7 +83,7 @@ A red circle marks a permanent breakpoint. An amber circle marks a temporary bre
 
 ### CPU and hardware pane
 
-The right pane contains six tabs:
+The right pane contains seven tabs:
 
 | Tab | Contents |
 |---|---|
@@ -75,14 +93,31 @@ The right pane contains six tabs:
 | VIDEO | Video ULA control, selected CRTC register, CRTC registers R0–R15, CRTC horizontal and vertical counters, raster counter and memory address. |
 | DISC | State of the selected Intel 8271 or WD1770 controller. |
 | TUBE | Tube ULA status, FIFO levels and interrupt/reset lines, or `Tube disabled`. |
+| STACK | PC, SP and nine bytes of the 6502 stack page, with next-pull and next-push markers. |
 
 These displays use internal read-only snapshots rather than reading SHEILA registers, so viewing them cannot alter emulated hardware state.
 
-On the **CPU** tab, the processor-status flags are shown as binary values beneath `N V - B D I Z C`. The IRQ line and current CPU run state appear alongside the flags.
+On the **CPU** tab, the processor-status flags are shown as binary values beneath `N V - B D I Z C`. The flag labels and binary values use matching alignment. The IRQ line and current CPU run state appear alongside the flags.
 
 After a step or run-to-stop operation, register values and individual flag bits that changed are shown in amber. Bytes that changed within the 20 memory rows visible when execution began are highlighted in the same colour. Hardware pages are excluded because their debugger values are non-invasive backing bytes rather than live device reads.
 
 ![System VIA hardware view](images/debugger-hardware.png)
+
+### Stack and recent instruction history
+
+**STACK** shows raw bytes from `$0100–$01FF`, highlighting the next pull and marking SP as the next push location when visible. Scroll to inspect the stack page; a change in SP follows the next pull automatically. Select the panel and use **Ctrl+C** to copy it. It does not guess return addresses or reconstruct high-level call frames.
+
+The centre panel's **HISTORY** tab records the latest **8,192 operations** when **Record** is enabled, including IRQ/NMI entries and host-handled MOS calls. It displays 16 rows with the registers from **before** each operation. Selecting a row shows its flags and cycle count.
+
+- Scroll to hold a position while recording continues, until those entries are overwritten.
+- **Latest** resumes following the newest operations.
+- Double-click a row to inspect its address in disassembly.
+- **Clear** empties the trace without changing Record; **Ctrl+C** copies the visible history.
+- Clear and Latest stay highlighted while pressed.
+
+History is a trace, not a restore operation. To restore CPU and memory, use Undo/Back.
+
+![Recorded instruction history beside the 6502 stack](images/debugger-history-stack.png)
 
 ### BBC display preview
 
@@ -106,6 +141,7 @@ The preview is intended to correlate machine state with visible output while deb
 The lower-left panel contains scrollable command output and a command-entry line beginning with `>`. Its right edge aligns with the disassembly pane so the BBC display preview can occupy the full width of the right column.
 
 - Type `help` for a concise command summary.
+- **Clear**, at the far right of the COMMAND OUTPUT title row, empties retained output and resets scrolling without erasing command-entry history. It highlights while held. Later command results and hardware traces can still appear. This button is distinct from the `clear` command, which clears debugger stop rules.
 - Press **Enter** to execute a command.
 - Use **Up** and **Down** to move through command history.
 - Use the mouse wheel over the output pane to review earlier output.
@@ -141,6 +177,14 @@ If the current instruction is not `JSR`, step-over behaves like single-step.
 **Shift+F9** or `out` reads the return address from the real emulated 6502 stack, places a temporary breakpoint immediately after the caller's `JSR`, and resumes execution.
 
 Step-out requires a valid subroutine return address on the stack. It should be used while stopped inside a routine entered by `JSR`; using it during interrupt handling or where software has repurposed the stack may not identify the intended caller.
+
+## Backward stepping
+
+Backward stepping is off by default. Click `Undo OFF` to switch to `Undo ON` and record machine snapshots. When enabled while paused, the current state becomes the starting point; when enabled while running, recording starts at the next breakpoint. `Back` (`F8`) restores the state before the last completed STEP, OVER, or OUT and remains paused. OVER and OUT each undo as a whole action; counted command steps record each instruction separately. `Start` returns directly to the starting breakpoint or paused state. Stepping forward after Back creates a new execution path, and instruction history from the abandoned future is removed. The toolbar shows the number of saved actions; Back is available after an action completes. Restoring refreshes the registers, disassembly, stack and display preview. Command output remains available, with a message marking the restored state.
+
+For example, enable Undo, run to a breakpoint, then Step three instructions. Press `F8` to undo the third instruction, or click `Start` to return straight to the breakpoint. Run resumes from the restored state and ends that Back history.
+
+Back history retains up to 128 actions within a 96 MB budget for compressed snapshots. If the limit is reached, older intermediate actions are dropped, but the starting state remains available through `Start`. Run, closing the debugger, memory edits, loading a state, or input/configuration changes through the main emulator window end the current history; Undo mode remains enabled for subsequent paused steps or the next breakpoint. Snapshots include CPU/RAM/ROM state, interrupt queues, VIAs, video, sound, disc controllers and media, and the Tube when enabled. Disc-file writes are deferred while Back history is retained and flushed when execution resumes or through normal disc flushing. For this version, Back requires the modem and printer disabled and no tape mounted. It cannot undo sound already played.
 
 ## Breakpoints
 
@@ -220,7 +264,7 @@ External names take precedence while loaded. `sc` unloads them without removing 
 
 Hardware tabs update from the emulated devices' internal state. The same information can be sent to command output using `ss`, `su`, `sv`, `sd`, and `st`. This is useful when comparing state before and after a single instruction or retaining values in the scrollback. Hardware-access commands are covered in the [complete command reference](Debugger-Command-Reference).
 
-For suggested investigations, see [practical debugging examples](Debugger-Practical-Examples). To verify debugger behaviour after a change, use the [functional test guide](Debugger-Testing).
+For suggested investigations, see [practical debugging examples](Debugger-Practical-Examples).
 
 ## Current limitations
 

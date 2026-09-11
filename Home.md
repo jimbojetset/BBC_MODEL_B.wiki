@@ -4,11 +4,15 @@ The wiki has two main manuals:
 
 ## [Emulator manual](Emulator)
 
-Install, build and run the BBC Model B emulator; mount discs and tapes; use menus and keyboard shortcuts; configure sideways memory, drives, the printer, speech, modem, and Tube co-processor.
+Install, build and run the BBC Model B emulator; mount discs and tapes; use menus and keyboard shortcuts; configure sideways memory, drives, the printer, speech, modem, Turtle, and Tube co-processor.
 
 ## [Debugger manual](Debugger)
 
-Inspect and control the host 6502 with disassembly, memory views, stepping, breakpoints, watchpoints, hardware state, symbols, commands, and paused raster visualisation.
+Inspect and control the host 6502 with disassembly, memory search, sideways-bank views, stack inspection, recent instruction history, forward/backward stepping, breakpoints, watchpoints, hardware state, symbols, commands, and paused raster visualisation.
+
+## [Turtle floor guide](Turtle)
+
+Set up Acornsoft Logo, draw with four pen colours on a 3 m floor, choose zoom presets, load a dimmed custom reference grid, and export drawings.
 
 Debugger reference material:
 

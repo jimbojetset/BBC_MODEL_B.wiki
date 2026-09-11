@@ -13,6 +13,8 @@ Commands are entered in the lower command pane. Commands and aliases are case-in
 | `out` | Run until the current subroutine returns. |
 | `r` or `regs` | Print PC, A, X, Y, SP, P and decoded flags. |
 
+Backward stepping is controlled by the **Undo**, **Back (F8)** and **Start** toolbar buttons. Recent instruction recording uses **HISTORY → Record**. These are separate from the forward-step commands; see [Backward stepping](Debugger#backward-stepping).
+
 ## Memory and disassembly
 
 | Command | Description |
@@ -124,6 +126,8 @@ See [Symbols and labels](Debugger-Symbols-and-Labels) for file formats and BeebA
 | Ctrl+V / Cmd+V | Paste clipboard text into command entry without executing it. |
 
 Select a panel by clicking it before copying. Memory and disassembly produce plain-text versions of their 20 visible rows, including ASCII and decoded instructions respectively. The hardware panel copies the selected tab. The BBC display preview is image-only and is not placed on the text clipboard.
+
+The **Clear** button in the COMMAND OUTPUT title row clears scrollback while preserving command-entry history. It is separate from the `clear` command, which removes stop rules. The MEMORY pane also provides byte/text searches and a read-only SIDEWAYS inspector; see [Memory pane](Debugger#memory-pane).
 
 ## Address syntax
 

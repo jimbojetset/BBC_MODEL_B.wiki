@@ -1,6 +1,6 @@
 # Emulator manual
 
-The BBC Model B emulator is written in C# and .NET. It aims to behave like a complete BBC Micro rather than only launching disc images. It emulates the NMOS 6502, OS 1.20, BASIC II, DFS, selectable Intel 8271 and WD1770 disc interfaces, both 6522 VIAs, CRTC and Video ULA, sound, keyboard matrix, sideways RAM, cassette and serial hardware, joysticks, AMX-style mouse input, a Hayes modem, the Acorn Speech System, an Epson FX-80-compatible printer, and an optional 65C02 Tube second processor.
+The BBC Model B emulator is written in C# and .NET. It aims to behave like a complete BBC Micro rather than only launching disc images. It emulates the NMOS 6502, OS 1.20, BASIC II, DFS, selectable Intel 8271 and WD1770 disc interfaces, both 6522 VIAs, CRTC and Video ULA, sound, keyboard matrix, sideways RAM, cassette and serial hardware, joysticks, AMX-style mouse input, a Hayes modem, a Jessop floor turtle, the Acorn Speech System, an Epson FX-80-compatible printer, and an optional 65C02 Tube second processor.
 
 <p>
   <img src="images/emulator-basic.png" alt="BBC Model B emulator at the BASIC prompt" width="49%">
@@ -30,6 +30,8 @@ ROMS/HiBASIC.rom        Tube BASIC
 ROMS/DNFS302.rom        BBC-side Tube host ROM
 ROMS/6502tube_120.rom   65C02 Tube parasite ROM
 ROMS/AMXMSE331.rom      AMX mouse ROM
+ROMS/LOGO-1.rom        Acornsoft Logo, first ROM
+ROMS/LOGO-2-1201387.rom Acornsoft Logo, second ROM
 ROMS/PHROM.rom          Acorn Word PHROM A speech data (16 KB)
 ROMS/DFS-2.26.rom       Acorn 1770 DFS 2.26 (16 KB)
 ROMS/ADFS-1.30.rom      Acorn ADFS 1.30 (16 KB)
@@ -41,7 +43,6 @@ From the repository root:
 
 ```bash
 dotnet build BBC_MODEL_B.csproj
-dotnet test Tests/BBC_MODEL_B.Tests.csproj
 dotnet run --project BBC_MODEL_B.csproj
 ```
 
@@ -125,13 +126,13 @@ dotnet run --project BBC_MODEL_B.csproj -- --load-state Saves/Elite.sav
 |---|---|
 | File | Screenshot, save state, open state, quit |
 | Machine | BREAK, reset, sound, pause |
-| Peripherals | Tape player, modem, printer, disc drives, speech, Tube |
+| Peripherals | Tape player, modem, printer, Turtle, disc drives, speech, Tube |
 | Disc interface | Intel 8271 with Acorn DFS 1.20, or WD1770 with Acorn 1770 DFS |
 | Sideways Memory | Configure ROM, RAM and empty banks; import or export layouts |
 | Keyboard Mapper | Remap BBC keys and import or export input profiles |
 | Printer | Screen printing, output viewer, page controls, PNG export, sound |
 | Debugger | Open the host 6502 debugger |
-| View | Fullscreen, scanlines, BBC logo, optional FPS display |
+| View | Fullscreen, scanlines, BBC logo, optional FPS display, Turtle drawing floor |
 
 Click an on-screen disc drive or cassette player to open its media and transport menu.
 
@@ -183,11 +184,12 @@ Drive sounds are mixed into the main audio path from samples in `Assets/Sound/`.
 
 ## Sideways memory
 
-The manager displays logical ROMSEL banks 0–15. Banks 12–15 are highlighted as the Model B's four motherboard sockets; banks 0–11 represent expansion hardware.
+The manager displays logical ROMSEL banks in hexadecimal, 0–F. Banks C–F are highlighted as the Model B's four motherboard sockets; banks 0–B represent expansion hardware.
 
 - Banks 4–7 contain 16 KB RAM by default.
 - RAM banks may be independently added, removed, or moved.
-- ROM and empty sockets remain read-only.
+- ROM sockets are read-only; empty sockets read as `FF`. Sideways RAM starts cleared to `00`.
+- In the debugger SIDEWAYS inspector, empty sockets are disabled and the initial selection is bank F.
 - BREAK preserves sideways RAM; a power reset clears it.
 - Save states preserve both RAM contents and socket configuration.
 
@@ -209,12 +211,19 @@ The Printer menu can:
 
 Draft text runs at 160 characters per second. ESC/P bit-image graphics use an 80-cps-equivalent head speed.
 
+## Turtle drawing floor
+
+The separate, fixed-size SDL Turtle window provides a 3 m floor with 2 m and 1 m zoom presets, a faint 0.25 m grid, four pen colours, clean PNG exports and custom reference backgrounds. It renders text at native display density and animates the 300 mm turtle smoothly. Enable it through **Peripherals → Turtle**; reopen a hidden window with **View → Turtle drawing floor**, which is disabled while the turtle is detached.
+
+See the [Turtle floor guide](Turtle) for the required ROMs, driver commands, a rosette example, custom-grid controls, save-state support and hardware limitations.
+
 ## Optional hardware
 
 The Peripherals menu can add or remove hardware while the emulator is running:
 
 - **Tape Player** controls cassette hardware and transport controls.
 - **Hayes Modem** adds the modem and its front-panel LEDs.
+- **Turtle** automatically fits the Logo ROM pair in free expansion sockets and opens the drawing window; disabling it unloads the ROMs, closes the window and resets the BBC. See [Turtle floor](Turtle).
 - **Printer** attaches the Epson FX-80-compatible printer.
 - **Acorn Speech System** installs the TMS5220 and `ROMS/PHROM.rom`. Enabling or disabling it power-resets the BBC.
 - **Disc Drive 0/1** adds or removes each physical drive.
@@ -239,6 +248,7 @@ ROMS/                BBC ROM images
 Games/               Disc and tape images
 Assets/              Configuration, sounds, and sample media
 Screenshots/         Runtime screenshot output
+Drawings/            Turtle ink-only PNG exports
 ```
 
 `Emulator.cs` connects the machine. Hardware implementations use domain names such as `Intel8271_Disk.cs`, `System6522Via.cs`, `User6522Via.cs`, `SerialACIA.cs`, `SN76489_Sound.cs`, `TMS5220_Speech.cs`, `TubeUla.cs`, and `HD6845_Video.cs`.
