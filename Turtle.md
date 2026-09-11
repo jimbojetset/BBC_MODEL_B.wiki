@@ -1,6 +1,6 @@
 # Turtle floor
 
-Operate a virtual Jessop Ralph floor turtle with the original Acornsoft Logo software and User VIA signals.
+Operate a virtual Jessop Ralph floor turtle with the original Acornsoft or Logotron Logo software and User VIA signals.
 
 ![Turtle floor with a blue rosette, aligned size buttons, pen colours and highlighted Max speed](images/turtle-floor.png)
 
@@ -12,9 +12,21 @@ Enable **Peripherals → Turtle** to connect a Jessop Ralph turtle and show its 
 BBC_JESSOP_TURTLE=1 dotnet run --project BBC_MODEL_B.csproj
 ```
 
-Place `LOGO-1.rom` and `LOGO-2-1201387.rom` in `ROMS/`. Enabling Turtle automatically fits them in free expansion sockets (preferring A and B), or reuses identical ROMs already fitted. Other ROM and RAM banks are preserved. If either ROM is missing, invalid, or there is insufficient socket space, Turtle remains disabled and a message explains why. Installing new ROMs resets the BBC so MOS recognises Logo; the banks appear in Sideways Memory.
+Enabling Turtle does not load or replace ROMs and does not reset the BBC. It always displays a reminder to load your chosen Logo ROMs through **Sideways Memory**, even if Logo ROMs are already fitted. Turtle can be enabled without any Logo ROMs installed.
 
-With Turtle enabled, mount `Games/AcornsoftLogoExtensions.ssd` and enter `*LOGO`. At the Logo prompt, load the driver and select the floor turtle:
+For **Acornsoft Logo**, manually fit `ROMS/LOGO-1.rom` and `ROMS/LOGO-2-1201387.rom` in available expansion sockets (for example A and B), then reset the BBC so MOS recognises the language. For **Logotron Logo**, fit `ROMS/Logotron LOGO 1.01 1984.rom` instead. Use one Logo package at a time to avoid competing `*LOGO` commands.
+
+With Logotron, mount `Assets/LOGOX.ssd` and enter:
+
+```logo
+*LOGO
+USE "uJES
+FLOOR
+```
+
+Movement and pen control have been tested at normal and Max speed. Its default `FD 100` moves approximately 175 mm, which differs from Acornsoft’s distance scale.
+
+For Acornsoft Logo, with Turtle enabled, mount `Assets/AcornsoftLogo.ssd` and enter `*LOGO`. At the Logo prompt, load the driver and select the floor turtle:
 
 ```logo
 LOAD "JESSOP
@@ -23,7 +35,7 @@ FLOOR
 
 Logo uses a leading double quote for a literal word, so `LOAD "JESSOP` has no closing quote. Paste commands into the main BBC window with **Ctrl+V**. `FLOOR` directs commands to the separate Turtle window; `SCREEN` switches to Logo's on-screen turtle. They do not move together automatically.
 
-For an 18-circle rosette, start near the centre, select a pen colour, and enter:
+For an 18-circle rosette with Acornsoft Logo, start near the centre, select a pen colour, and enter:
 
 ```logo
 PENDOWN
@@ -33,7 +45,7 @@ PENUP
 
 The pattern is approximately 70 cm across and takes several minutes at normal speed. Small closure errors reflect the wheel encoder resolution.
 
-Disabling Turtle closes the drawing window, unloads both Logo ROMs (including moved sockets) and resets the BBC, preserving other fitted ROM and RAM banks. The OS ROM and reset vector remain intact when the Logo ROM configuration changes.
+Disabling Turtle closes the drawing window, unloads fitted Logo ROMs (including moved sockets) and resets the BBC, preserving other fitted ROM and RAM banks. The OS ROM and reset vector remain intact when the Logo ROM configuration changes.
 
 The floor defaults to **3 m × 3 m**, with **2 m × 2 m** and **1 m × 1 m** zoom presets centred on the same origin. A faint **0.25 m grid** provides scale. The turtle starts in the centre, facing up; its 300 mm body, clear dome and visible mechanisms follow the [Museums Victoria Jessop reference](https://collections.museumsvictoria.com.au/items/2620712). Movement and rotation follow continuous differential wheel travel, rather than jumping between encoder pulses. The drawing window has a fixed size, with text rendered at the display’s native pixel density. Pen buttons select **Red**, **Blue**, **Green**, or **Black** (the default); changing pens preserves the colour of existing lines, including in PNG exports.
 
@@ -52,10 +64,10 @@ Wheel feedback follows the [Jessop technical notes](https://stardot.org.uk/forum
 ## Drawing tips
 
 - The default pen is Black. Choose Red, Blue, Green or Black before starting a drawing or change pens between commands.
-- Max speed targets 10× mechanics, not a guaranteed 10× drawing-time reduction. A square-and-circle Logo test fell from about 70 seconds to 25 seconds; polling and command overhead still apply. Turn it off for physical timing.
-- With the Jessop driver loaded and FLOOR selected, enter `HOOT` to sound the turtle’s speaker. Its pitch is unaffected by Max speed.
+- Max speed targets 10× mechanics, not a guaranteed 10× drawing-time reduction. An Acornsoft Logo square-and-circle test fell from about 70 seconds to 25 seconds; polling and command overhead still apply. Turn it off for physical timing.
+- With the Acornsoft Jessop driver loaded and FLOOR selected, enter `HOOT` to sound the turtle’s speaker. Its pitch is unaffected by Max speed.
 - The 1 m view is useful for detailed small patterns; use 2 m or 3 m for larger drawings.
-- Clear erases ink, not position. Deselecting and enabling Turtle starts a new centred turtle, but also unloads/reloads Logo and resets the BBC.
+- Clear erases ink, not position. Deselecting and enabling Turtle starts a new centred turtle, but disabling unloads Logo and resets the BBC. Reload the chosen ROMs manually before continuing.
 - Save PNG excludes both the default grid and custom reference images. Custom grids are window preferences and are not stored in machine snapshots.
 - Closing only the window does not stop the turtle. Deselecting Peripherals → Turtle closes it, detaches the device, removes the Logo ROMs and resets the BBC.
 

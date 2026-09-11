@@ -32,6 +32,7 @@ ROMS/6502tube_120.rom   65C02 Tube parasite ROM
 ROMS/AMXMSE331.rom      AMX mouse ROM
 ROMS/LOGO-1.rom        Acornsoft Logo, first ROM
 ROMS/LOGO-2-1201387.rom Acornsoft Logo, second ROM
+ROMS/Logotron LOGO 1.01 1984.rom  Logotron Logo (single ROM alternative)
 ROMS/PHROM.rom          Acorn Word PHROM A speech data (16 KB)
 ROMS/DFS-2.26.rom       Acorn 1770 DFS 2.26 (16 KB)
 ROMS/ADFS-1.30.rom      Acorn ADFS 1.30 (16 KB)
@@ -215,7 +216,7 @@ Draft text runs at 160 characters per second. ESC/P bit-image graphics use an 80
 
 The separate, fixed-size SDL Turtle window provides a 3 m floor with 2 m and 1 m zoom presets, a faint 0.25 m grid, four pen colours, clean PNG exports and custom reference backgrounds. The **Size** controls align above the pen buttons; the highlighted **Max speed** toggle beside **Clear** targets up to 10× wheel and pen speed while preserving polled encoder feedback. Actual acceleration depends on Logo’s overhead. The original `HOOT` command now produces speaker audio at its normal pitch, including during accelerated drawing. It renders text at native display density and animates the 300 mm turtle smoothly. Enable it through **Peripherals → Turtle**; reopen a hidden window with **View → Turtle drawing floor**, which is disabled while the turtle is detached.
 
-See the [Turtle floor guide](Turtle) for the required ROMs, driver commands, a rosette example, custom-grid controls, Max speed, hooter audio, save-state support and hardware limitations.
+See the [Turtle floor guide](Turtle) for the tested Acornsoft and Logotron ROMs, manual loading, driver commands, a rosette example, custom-grid controls, Max speed, hooter audio, save-state support and hardware limitations.
 
 ## Optional hardware
 
@@ -223,7 +224,7 @@ The Peripherals menu can add or remove hardware while the emulator is running:
 
 - **Tape Player** controls cassette hardware and transport controls.
 - **Hayes Modem** adds the modem and its front-panel LEDs.
-- **Turtle** automatically fits the Logo ROM pair in free expansion sockets and opens the drawing window; disabling it unloads the ROMs, closes the window and resets the BBC. See [Turtle floor](Turtle).
+- **Turtle** opens the drawing window and always prompts you to load your chosen Logo ROMs through **Sideways Memory**, even when ROMs are already fitted. Enabling it does not load, replace or require Logo ROMs and does not reset the BBC; disabling it unloads the ROMs, closes the window and resets the BBC. See [Turtle floor](Turtle).
 - **Printer** attaches the Epson FX-80-compatible printer.
 - **Acorn Speech System** installs the TMS5220 and `ROMS/PHROM.rom`. Enabling or disabling it power-resets the BBC.
 - **Disc Drive 0/1** adds or removes each physical drive.
