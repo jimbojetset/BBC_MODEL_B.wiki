@@ -4,7 +4,7 @@ Operate a virtual Jessop Ralph floor turtle with the original Acornsoft Logo sof
 
 ![Turtle floor with a blue rosette, pen colours, grid controls and zoom presets](images/turtle-floor.png)
 
-*Current Turtle window at the 1 m view, showing a rosette drawn through the emulated motor interface. The controls and drawing are captured from the emulator renderer.*
+*Current Turtle window at the 1 m view, showing a rosette drawn through the emulated motor interface. Captured from the SDL renderer with the turtle body covering the ink beneath it.*
 
 Enable **Peripherals → Turtle** to connect a Jessop Ralph turtle and show its separate SDL window. **View → Turtle drawing floor** reopens the window and is greyed out unless the turtle is connected. Closing the drawing window hides it while the turtle continues operating. The attachment and window can also be enabled at startup with `BBC_JESSOP_TURTLE=1`:
 
