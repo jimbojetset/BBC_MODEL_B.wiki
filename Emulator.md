@@ -129,6 +129,7 @@ dotnet run --project BBC_MODEL_B.csproj -- --load-state Saves/Elite.sav
 | File | Screenshot, save state, open state, quit |
 | Machine | BREAK, reset, sound, pause |
 | Peripherals | Tape player, modem, printer, Turtle, disc drives, speech, Tube, Teletext |
+| Teletext (when enabled) | Select the NMS Ceefax region; London is the default |
 | Disc interface | Intel 8271 with Acorn DFS 1.20, or WD1770 with Acorn 1770 DFS |
 | Sideways Memory | Configure ROM, RAM and empty banks; import or export layouts |
 | Keyboard Mapper | Remap BBC keys and import or export input profiles |
@@ -215,7 +216,7 @@ Draft text runs at 160 characters per second. ESC/P bit-image graphics use an 80
 
 ## Teletext adapter
 
-Enable **Peripherals → Teletext Adapter** to automatically fit ATS and reset the BBC, then type `*TELETEXT`. The adapter receives the NMS Ceefax London service, caches pages for offline use and reports unavailable feeds. Its connection icon sits below the Tube co-processor icon. Disabling unloads ATS and resets the BBC.
+Enable **Peripherals → Teletext Adapter** to automatically fit ATS and reset the BBC, then type `*TELETEXT`. The **Teletext** menu appears while enabled and selects one of twelve NMS Ceefax services, including Worldwide, with London the default. Changing region retunes preset 1 without resetting the BBC. Each region has its own offline cache, and unavailable feeds are reported. Its connection icon sits below the Tube co-processor icon. Disabling unloads ATS and resets the BBC.
 
 See the [Teletext adapter guide](Teletext) for the ROM download, startup checks, ATS controls, feed errors and hardware behaviour.
 

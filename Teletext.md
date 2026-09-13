@@ -1,6 +1,6 @@
 # Teletext adapter
 
-The emulator provides an Acorn ANE01 Teletext adapter on the BBC's **1MHz bus**, receiving the modern [NMS Ceefax](https://nmsceefax.co.uk/) London service. The original ATS ROM selects and displays pages through the BBC's video hardware.
+The emulator provides an Acorn ANE01 Teletext adapter on the BBC's **1MHz bus**, receiving the modern [NMS Ceefax](https://nmsceefax.co.uk/) services, with London selected by default. The original ATS ROM selects and displays pages through the BBC's video hardware.
 
 ![NMS Ceefax received through ATS, with the Teletext adapter below the Tube co-processor](images/teletext.png)
 
@@ -18,6 +18,18 @@ A valid `ROMS/ATS-3.0-1.rom` file is required when enabling, including when an A
 Disabling **Teletext Adapter** unloads fitted ATS ROMs, including ones moved to a different socket, and resets the BBC. Other fitted ROMs are preserved. The other three tuner presets are currently untuned.
 
 Loading the ROM manually does not enable the adapter. If `*TELETEXT` reports **Bad filename**, check that **Peripherals → Teletext Adapter** is ticked and its icon is visible.
+
+## Choose a region
+
+A **Teletext** menu appears in the menu bar while the adapter is enabled. Its checkmark identifies the active service; selecting another entry moves the checkmark, so only one service is selected at a time.
+
+![Teletext region menu over a page received by the ATS ROM](images/teletext-regions.png)
+
+*Captured directly from the emulator's SDL renderer with the Teletext menu open and London selected.*
+
+Available services are **London** (default), **East**, **East Midlands**, **Northern Ireland**, **Scotland**, **South**, **South West**, **Wales**, **West**, **Worldwide**, **Yorks & Lincs**, and **National**.
+
+Changing region retunes preset **1** without resetting the BBC or reloading ATS. Wait for the requested page to arrive in the new broadcast cycle; the old page can remain visible until then. The selection is retained when disabling and re-enabling the adapter, and is included in save states. Disabling the adapter removes the Teletext menu.
 
 ## ATS controls
 
@@ -38,9 +50,9 @@ See the [Advanced Teletext System user guide](https://chrisacorns.computinghisto
 
 ## Downloads, caching and errors
 
-The emulator downloads ready-made TTI files from the [NMS London feed](https://feeds.nmsni.co.uk/svn/ceefax/London/) and checks for updates every **five minutes**. Downloads are asynchronous and do not block the BBC CPU. Page selection does not make an internet request.
+The emulator downloads ready-made TTI files from the [selected NMS Ceefax feed](https://feeds.nmsni.co.uk/svn/ceefax/) and checks for updates every **five minutes**. Downloads are asynchronous and do not block the BBC CPU. Page selection does not make an internet request.
 
-Downloaded files are cached under `BBC_MODEL_B/Teletext/NmsLondon` in the platform's local application-data directory. Once downloaded, those pages remain available when the website or internet connection is unavailable.
+Each service has a separate cache, such as `BBC_MODEL_B/Teletext/NmsLondon` or `BBC_MODEL_B/Teletext/NmsWorldwide`, in the platform's local application-data directory. Once downloaded, those pages remain available when the website or internet connection is unavailable.
 
 A **Teletext feed error** message is displayed for **15 seconds** if the service cannot be reached, a request times out, an HTTP error such as 404/503 occurs, or the server returns invalid feed data. The message explains whether cached pages are available and that another attempt will be made in five minutes. Detailed errors, including the feed URL, are also written to the console. A successful refresh reports that the service is ready again.
 
@@ -57,4 +69,4 @@ The adapter remains connected during a network outage so cached pages can still 
 
 No separate VBIT2 installation is required. This models clean reception, without RF tuning drift, aerial noise or interference. Level 2.5 enhancements and a telesoftware service are not implemented. NMS Ceefax is a modern recreation, not a recording of a historical BBC broadcast.
 
-Save-state format **38** preserves the adapter, page contents, receive RAM, flags and carousel position. Older formats **32–37** remain readable and load without the Teletext adapter. Debugger **Back** also restores Teletext state. Downloaded updates are deferred while paused so they cannot change a recorded step's broadcast contents.
+Save-state format **39** preserves the selected region as well as the adapter, page contents, receive RAM, flags and carousel position. Format **38** saves remain readable and select London. Older formats **32–37** remain readable and load without the Teletext adapter. Debugger **Back** also restores Teletext state. Downloaded updates are deferred while paused so they cannot change a recorded step's broadcast contents.
