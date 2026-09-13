@@ -1,6 +1,6 @@
 # Emulator manual
 
-The BBC Model B emulator is written in C# and .NET. It aims to behave like a complete BBC Micro rather than only launching disc images. It emulates the NMOS 6502, OS 1.20, BASIC II, DFS, selectable Intel 8271 and WD1770 disc interfaces, both 6522 VIAs, CRTC and Video ULA, sound, keyboard matrix, sideways RAM, cassette and serial hardware, joysticks, AMX-style mouse input, a Hayes modem, a Jessop floor turtle, the Acorn Speech System, an Epson FX-80-compatible printer, and an optional 65C02 Tube second processor.
+The BBC Model B emulator is written in C# and .NET. It aims to behave like a complete BBC Micro rather than only launching disc images. It emulates the NMOS 6502, OS 1.20, BASIC II, DFS, selectable Intel 8271 and WD1770 disc interfaces, both 6522 VIAs, CRTC and Video ULA, sound, keyboard matrix, sideways RAM, cassette and serial hardware, joysticks, AMX-style mouse input, a Hayes modem, a Jessop floor turtle, the Acorn Speech System, an Epson FX-80-compatible printer, an Acorn ANE01 Teletext adapter, and an optional 65C02 Tube second processor.
 
 <p>
   <img src="images/emulator-basic.png" alt="BBC Model B emulator at the BASIC prompt" width="49%">
@@ -33,6 +33,7 @@ ROMS/AMXMSE331.rom      AMX mouse ROM
 ROMS/LOGO-1.rom        Acornsoft Logo, first ROM
 ROMS/LOGO-2-1201387.rom Acornsoft Logo, second ROM
 ROMS/Logotron LOGO 1.01 1984.rom  Logotron Logo (single ROM alternative)
+ROMS/ATS-3.0-1.rom      Advanced Teletext System 3.0 (16 KB)
 ROMS/PHROM.rom          Acorn Word PHROM A speech data (16 KB)
 ROMS/DFS-2.26.rom       Acorn 1770 DFS 2.26 (16 KB)
 ROMS/ADFS-1.30.rom      Acorn ADFS 1.30 (16 KB)
@@ -127,7 +128,7 @@ dotnet run --project BBC_MODEL_B.csproj -- --load-state Saves/Elite.sav
 |---|---|
 | File | Screenshot, save state, open state, quit |
 | Machine | BREAK, reset, sound, pause |
-| Peripherals | Tape player, modem, printer, Turtle, disc drives, speech, Tube |
+| Peripherals | Tape player, modem, printer, Turtle, disc drives, speech, Tube, Teletext |
 | Disc interface | Intel 8271 with Acorn DFS 1.20, or WD1770 with Acorn 1770 DFS |
 | Sideways Memory | Configure ROM, RAM and empty banks; import or export layouts |
 | Keyboard Mapper | Remap BBC keys and import or export input profiles |
@@ -142,7 +143,7 @@ Important behaviour:
 - Disc menu loads accept `.ssd`, `.dsd`, `.adf`, `.ads`, `.adm`, `.adl`, and `.zip`. ZIP archives are browsed without extraction.
 - ADFS floppy images require the WD1770 interface. S (160 KB), M (320 KB), and L (640 KB) geometries use 16 MFM sectors per track.
 - Intel 8271 is selected by default. Changing the disc interface swaps the controller and filing-system ROM, preserves mounted media, and power-resets the BBC.
-- Drive 0 and the tape player are enabled by default. Drive 1, modem, printer, speech, and Tube are initially disabled.
+- Drive 0 and the tape player are enabled by default. Drive 1, modem, printer, speech, Tube, and Teletext are initially disabled.
 - Menu disc mounts behave like inserting physical media and do not auto-boot. Use **Shift+BREAK** to boot them.
 - Save states use `.sav` files. Screenshots are written to `Screenshots/`.
 
@@ -211,6 +212,12 @@ The Printer menu can:
 - enable or mute printer sounds.
 
 Draft text runs at 160 characters per second. ESC/P bit-image graphics use an 80-cps-equivalent head speed.
+
+## Teletext adapter
+
+Enable **Peripherals → Teletext Adapter** to automatically fit ATS and reset the BBC, then type `*TELETEXT`. The adapter receives the NMS Ceefax London service, caches pages for offline use and reports unavailable feeds. Its connection icon sits below the Tube co-processor icon. Disabling unloads ATS and resets the BBC.
+
+See the [Teletext adapter guide](Teletext) for the ROM download, startup checks, ATS controls, feed errors and hardware behaviour.
 
 ## Turtle drawing floor
 
