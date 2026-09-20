@@ -7,7 +7,7 @@ The BBC Model B emulator is written in C# and .NET. It aims to behave like a com
   <img src="images/emulator-phoenix.png" alt="Phoenix running from a mounted DFS disc" width="49%">
 </p>
 
-*A normal Acorn DFS and BASIC boot (left), and Phoenix running from a mounted DFS disc (right). Both show the current emulator menu bar, cassette deck, drive, and keyboard LEDs.*
+*A normal Acorn DFS and BASIC boot (left), and Phoenix running from a mounted DFS disc (right). Both show the windowed emulator menu bar, cassette deck, drive, and keyboard LEDs.*
 
 ## Requirements
 
@@ -126,7 +126,7 @@ dotnet run --project BBC_MODEL_B.csproj -- --load-state Saves/Elite.sav
 
 | Menu | Main functions |
 |---|---|
-| File | Screenshot, save state, open state, quit |
+| File | Load/eject tape and discs (drives 0 and 1), screenshot, save state, open state, quit |
 | Machine | BREAK, reset, sound, pause |
 | Peripherals | Tape player, modem, printer, Turtle, disc drives, speech, Tube, Teletext |
 | Teletext (when enabled) | Select the NMS Ceefax region; London is the default |
@@ -138,6 +138,11 @@ dotnet run --project BBC_MODEL_B.csproj -- --load-state Saves/Elite.sav
 | View | Fullscreen, scanlines, BBC logo, optional FPS display, Turtle drawing floor |
 
 Click an on-screen disc drive or cassette player to open its media and transport menu.
+The **File** menu also provides **Load tape...**, **Eject tape**, **Load disc 0...**,
+**Eject disc 0**, **Load disc 1...** and **Eject disc 1**, including in fullscreen mode.
+Enable the relevant device under **Peripherals** before loading media. Load is available
+when the device is empty; eject the current tape or disc before loading a replacement.
+Eject is available when media is loaded.
 
 Important behaviour:
 
@@ -147,6 +152,17 @@ Important behaviour:
 - Drive 0 and the tape player are enabled by default. Drive 1, modem, printer, speech, Tube, and Teletext are initially disabled.
 - Menu disc mounts behave like inserting physical media and do not auto-boot. Use **Shift+BREAK** to boot them.
 - Save states use `.sav` files. Screenshots are written to `Screenshots/`.
+
+### Fullscreen
+
+Choose **View → Fullscreen** or press **Ctrl+Shift+F**. Fullscreen hides the tape,
+drive 0, drive 1, co-processor, Teletext and BBC logo graphics, along with the top menu.
+Move the pointer to the top of the screen to reveal the menu. It stays visible while
+the pointer is over the menu bar or its open dropdown, then hides when the pointer leaves.
+
+Use the **File** menu to load or eject media while the graphics are hidden.
+**Sideways Memory** and **Keyboard Mapper** panels remain open and usable independently
+of the menu's visibility. Returning to windowed mode restores the usual graphics and menu.
 
 ## Keyboard
 
@@ -160,6 +176,7 @@ Most host keys pass through the BBC keyboard matrix, including games that scan i
 | Ctrl+P | Pause or resume |
 | Space | Advance 10 frames while paused |
 | F11 | Toggle scanlines |
+| Ctrl+Shift+F | Toggle fullscreen |
 | Ctrl+S / Cmd+S | Save screenshot |
 | Ctrl+L / Cmd+L | Open disc picker |
 | Ctrl+V / Cmd+V | Paste clipboard text into the BBC |
