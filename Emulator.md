@@ -1,6 +1,8 @@
 # Emulator manual
 
-The BBC Model B emulator is written in C# and .NET. It aims to behave like a complete BBC Micro rather than only launching disc images. It emulates the NMOS 6502, OS 1.20, BASIC II, DFS, selectable Intel 8271 and WD1770 disc interfaces, both 6522 VIAs, CRTC and Video ULA, sound, keyboard matrix, sideways RAM, cassette and serial hardware, joysticks, AMX-style mouse input, a Hayes modem, a Jessop floor turtle, the Acorn Speech System, an Epson FX-80-compatible printer, an Acorn ANE01 Teletext adapter, and an optional 65C02 Tube second processor.
+The BBC Model B emulator is written in C# and .NET. It runs OS 1.20, BASIC II and DFS on an emulated NMOS 6502, with both 6522 VIAs, the CRTC and Video ULA, sound and keyboard matrix. It also supports sideways RAM, cassette and serial hardware, joysticks and AMX-style mouse input.
+
+You can choose an Intel 8271 or WD1770 disc interface and add a Hayes modem, Jessop floor turtle, Acorn Speech System, Epson FX-80-compatible printer, Acorn ANE01 Teletext adapter or 65C02 Tube second processor.
 
 <p>
   <img src="images/emulator-basic.png" alt="BBC Model B emulator at the BASIC prompt" width="49%">
@@ -74,7 +76,7 @@ dotnet run --project BBC_MODEL_B.csproj -- --wd1770 Discs/Utilities.adf
 
 ## Command line
 
-Plain media paths are accepted. Disc images boot by default, tape images enable the cassette player, and explicit drive options enable the corresponding drive before mounting.
+Pass a disc or tape path directly on the command line. Disc images boot automatically; tape images enable the cassette player. Options such as `--drive1` enable that drive before mounting the image.
 
 ```text
 --help              Show options and examples, then exit.
@@ -144,9 +146,9 @@ Enable the relevant device under **Peripherals** before loading media. Load is a
 when the device is empty; eject the current tape or disc before loading a replacement.
 Eject is available when media is loaded.
 
-Important behaviour:
+When loading media or changing hardware:
 
-- Disc menu loads accept `.ssd`, `.dsd`, `.adf`, `.ads`, `.adm`, `.adl`, and `.zip`. ZIP archives are browsed without extraction.
+- Disc menu loads accept `.ssd`, `.dsd`, `.adf`, `.ads`, `.adm`, `.adl`, and `.zip`. You can browse ZIP archives without extracting them.
 - ADFS floppy images require the WD1770 interface. S (160 KB), M (320 KB), and L (640 KB) geometries use 16 MFM sectors per track; ADFS 1.30 is fitted in sideways ROM bank 12 alongside 1770 DFS.
 - Intel 8271 is selected by default. Changing the disc interface swaps the controller and filing-system ROM, preserves mounted media, and power-resets the BBC.
 - Drive 0 and the tape player are enabled by default. Drive 1, modem, printer, speech, Tube, and Teletext are initially disabled.
@@ -161,12 +163,11 @@ Move the pointer to the top of the screen to reveal the menu. It stays visible w
 the pointer is over the menu bar or its open dropdown, then hides when the pointer leaves.
 
 Use the **File** menu to load or eject media while the graphics are hidden.
-**Sideways Memory** and **Keyboard Mapper** panels remain open and usable independently
-of the menu's visibility. Returning to windowed mode restores the usual graphics and menu.
+**Sideways Memory** and **Keyboard Mapper** still work while the menu is hidden. Returning to windowed mode restores the usual graphics and menu.
 
 ## Keyboard
 
-Most host keys pass through the BBC keyboard matrix, including games that scan it directly.
+Most host keys go through the BBC keyboard matrix, so games can read them by scanning the matrix directly.
 
 | Host key | BBC/emulator action |
 |---|---|
@@ -194,9 +195,9 @@ Use **Keyboard Mapper** to select a BBC key and assign a host key. A saved `Asse
 
 The emulator supports DFS `.ssd` and `.dsd` images, ADFS floppy images, UEF tapes, and ZIP archives containing disc or UEF tape images.
 
-Physical drive 0 maps to DFS drives 0 and 2. Physical drive 1 maps to DFS drives 1 and 3. Mount double-sided DSD images through `--drive0` or `--drive1` so both sides remain associated with the same physical drive.
+Physical drive 0 maps to DFS drives 0 and 2. Physical drive 1 maps to DFS drives 1 and 3. Mount double-sided DSD images through `--drive0` or `--drive1` so both sides stay on the same physical drive.
 
-Blank SSD and DSD media can be created from the menu or command line. DFS operations inside the emulated BBC can catalogue, load, save, delete, copy, verify, and format mounted writable images.
+Create blank SSD or DSD images from the menu or command line. Inside the BBC, use DFS to catalogue, load, save, delete, copy, verify or format mounted writable images.
 
 Choose **Load tape...** from the File or cassette menu to open a `.uef` or `.zip` file. Tape ZIP archives use the same folder and search browser as discs; select a UEF to load it. Archives containing just one tape load directly. Tapes loaded from ZIP archives are write-protected.
 
@@ -206,34 +207,26 @@ Blank UEF tapes created from the cassette menu are recordable ten-minute tapes. 
 
 ## Sideways memory
 
-The manager displays logical ROMSEL banks in hexadecimal, 0–F. Banks C–F are highlighted as the Model B's four motherboard sockets; banks 0–B represent expansion hardware.
+**Sideways Memory** shows logical ROMSEL banks in hexadecimal, 0–F. Banks C–F are highlighted as the Model B's four motherboard sockets; banks 0–B represent expansion hardware.
 
 - Banks 4–7 contain 16 KB RAM by default.
-- RAM banks may be independently added, removed, or moved.
+- You can add, remove or move each RAM bank.
 - ROM sockets are read-only; empty sockets read as `FF`. Sideways RAM starts cleared to `00`.
 - In the debugger SIDEWAYS inspector, empty sockets are disabled and the initial selection is bank F.
 - BREAK preserves sideways RAM; a power reset clears it.
 - Save states preserve both RAM contents and socket configuration.
 
-AMX mouse support is installed by fitting `ROMS/AMXMSE331.rom` into a sideways ROM bank. BBC software can then use commands such as `*MOUSE ON` and `*POINTER ON`.
+To use an AMX mouse, fit `ROMS/AMXMSE331.rom` into a sideways ROM bank. BBC software can then use commands such as `*MOUSE ON` and `*POINTER ON`.
 
 ## Printer
 
 Enabling the printer opens the **Epson FX-80 Printer** window and adds a **Printer** menu between **Keyboard Mapper** and **View**. The display models continuous tractor-feed paper curling behind the printer, moving transparent sprocket holes, and animated form feeds between connected pages.
 
-The Printer menu can:
-
-- print the current screen or a PNG from `Screenshots/`;
-- show a scrollable, undistorted view of every rendered page;
-- invert screen-to-paper colours;
-- save the paper as PNG;
-- start a new connected page or a fresh roll;
-- cancel a job; and
-- enable or mute printer sounds.
+Use the **Printer** menu to print the current screen or a PNG from `Screenshots/`, scroll through all printed pages at their original proportions, or save the paper as a PNG. You can also invert the print colours, advance the paper, load a fresh roll, cancel a job or turn printer sound on or off.
 
 **New page** advances to the next connected fanfold sheet while preserving the current paper roll. **New paper** clears the rendered document and loads a fresh roll.
 
-Saved-screenshot printing lists only PNG files directly inside `Screenshots/`; an empty folder produces an on-screen notification.
+The screenshot list shows PNG files directly inside `Screenshots/`. If the folder is empty, a message appears on screen.
 
 Draft text runs at 160 characters per second. ESC/P bit-image graphics use an 80-cps-equivalent head speed.
 
@@ -245,7 +238,11 @@ See the [Teletext adapter guide](Teletext) for the ROM download, startup checks,
 
 ## Turtle drawing floor
 
-The separate, fixed-size SDL Turtle window provides a 3 m floor with 2 m and 1 m zoom presets, a faint 0.25 m grid, four pen colours, clean PNG exports and custom reference backgrounds. The **Size** controls align above the pen buttons; the highlighted **Max speed** toggle beside **Clear** targets up to 10× wheel and pen speed while preserving polled encoder feedback. Actual acceleration depends on Logo’s overhead. The original `HOOT` command now produces speaker audio at its normal pitch, including during accelerated drawing. It renders text at native display density and animates the 300 mm turtle smoothly. Enable it through **Peripherals → Turtle**; reopen a hidden window with **View → Turtle drawing floor**, which is disabled while the turtle is detached.
+Enable **Peripherals → Turtle** to open the drawing floor. The fixed-size SDL window shows a 3 m floor, with 2 m and 1 m zoom presets, a faint 0.25 m grid and four pen colours. You can load a reference background and save drawings as PNGs. Text uses the display’s native pixel density, and the 300 mm turtle moves smoothly.
+
+The **Size** buttons sit above the pen buttons. **Max speed**, beside **Clear**, speeds up the wheels and pen by up to 10× while holding encoder feedback until Logo reads it. Logo processing limits the overall speed-up. `HOOT` keeps its normal pitch at either speed.
+
+Use **View → Turtle drawing floor** to reopen a hidden window. This option is disabled while the turtle is detached.
 
 See the [Turtle floor guide](Turtle) for the tested Acornsoft and Logotron ROMs, manual loading, driver commands, a rosette example, custom-grid controls, Max speed, hooter audio, save-state support and hardware limitations.
 
@@ -263,13 +260,13 @@ The Peripherals menu can add or remove hardware while the emulator is running:
 
 The Hayes modem accepts `AT`, `ATZ`, `ATH`, `ATO`, `ATE0/1`, `ATV0/1`, `AT&F`, and `ATDThost:port`. Dialling opens a TCP connection and defaults to port 23. Configure the BBC serial side for 9600 baud, 8 data bits, and no parity.
 
-The speech system accepts both PHROM vocabulary and speech data written through the TMS5220 FIFO. With Word PHROM A installed, `SOUND -1,160,0,0` says “ACORN”. `PHROM.rom` is the TMS6100 Word PHROM A speech data, not a sideways ROM, and must remain named `PHROM.rom` in `ROMS/`. Speech data can also be supplied from BBC RAM through the FIFO.
+The speech system accepts PHROM vocabulary and speech data supplied from BBC RAM through the TMS5220 FIFO. With Word PHROM A installed, `SOUND -1,160,0,0` says “ACORN”. `PHROM.rom` is the TMS6100 Word PHROM A speech data, not a sideways ROM, and must remain named `PHROM.rom` in `ROMS/`.
 
 ## Debugger
 
-Open the separate host 6502 debugger from the **Debugger** menu or with **Ctrl+Home**. Opening it leaves emulation running; pause from inside the debugger when a stable state is required.
+Open the separate host 6502 debugger from the **Debugger** menu or with **Ctrl+Home**. Opening it leaves emulation running; pause it there before inspecting a fixed machine state.
 
-The debugger has its own complete documentation covering execution control, breakpoints, watchpoints, hardware inspection, symbols, commands, and the paused raster display. See the [Debugger manual](Debugger).
+See the [Debugger manual](Debugger) for stepping, breakpoints, watchpoints, hardware inspection, symbols, commands and the paused raster display.
 
 ## Project layout
 
@@ -283,7 +280,7 @@ Screenshots/         Runtime screenshot output
 Drawings/            Turtle ink-only PNG exports
 ```
 
-`Emulator.cs` connects the machine. Hardware implementations use domain names such as `Intel8271_Disk.cs`, `System6522Via.cs`, `User6522Via.cs`, `SerialACIA.cs`, `SN76489_Sound.cs`, `TMS5220_Speech.cs`, `TubeUla.cs`, and `HD6845_Video.cs`.
+`Emulator.cs` connects the machine. Hardware files include `Intel8271_Disk.cs`, `System6522Via.cs`, `User6522Via.cs`, `SerialACIA.cs`, `SN76489_Sound.cs`, `TMS5220_Speech.cs`, `TubeUla.cs`, and `HD6845_Video.cs`.
 
 ## Legal note
 

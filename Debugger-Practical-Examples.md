@@ -1,6 +1,6 @@
 # Practical debugger examples
 
-Raw addresses and symbol names may be freely mixed in debugger commands.
+You can mix hexadecimal addresses and symbol names in the same command.
 
 ## Find code changing screen memory
 
@@ -26,12 +26,12 @@ After stopping, select **SYS** or enter `ss`. This captures the VIA state withou
 
 ## Follow a subroutine
 
-Pause at a `JSR` instruction, then choose one of two approaches:
+Pause at a `JSR` instruction:
 
 - **F9** executes the complete call and stops at the following instruction.
 - **F10** enters the subroutine; later use **Shift+F9** to return to the caller.
 
-Use **F10** inside the routine when individual register or flag changes matter. Use **F9** when the routine is already trusted and only its result matters.
+Use **F10** to follow register and flag changes inside the routine, or **F9** to run the whole call and inspect the result.
 
 ## Investigate an interrupt loop
 
@@ -41,7 +41,7 @@ Use **F10** inside the routine when individual register or flag changes matter. 
 4. Single-step the interrupt handler.
 5. Recheck which IFR bits are cleared and whether IRQ returns to `clear`.
 
-The hardware views are safe for this task because they do not acknowledge VIA flags.
+Reading these hardware views leaves the VIA flags unchanged.
 
 ## Compare disc-controller state
 
@@ -51,7 +51,7 @@ Enter `sd` before and after stepping an instruction that accesses the controller
 
 ## Examine MOS code
 
-Built-in MOS symbols make entry points immediately usable:
+Use the built-in `OSBYTE` symbol to disassemble the MOS entry point and stop when it is called:
 
 ```text
 d OSBYTE 12
@@ -93,7 +93,7 @@ run
 3. Press **F8** to restore the state before the latest recorded action.
 4. Use **Start** to return to the starting breakpoint or paused state.
 
-Stepping forward after Back creates a new path. Run ends the current Back history. The modem and printer must be disabled and no tape may be mounted for this version.
+After using Back, stepping forward replaces the later history with your new steps. Run clears the Back history. To use Back, disable the modem and printer and eject any mounted tape.
 
 ## Find a message or opcode sequence
 
@@ -101,4 +101,4 @@ Select MEMORY and enter `"HELLO"` in **Find:**, or `A9 00` for an opcode/data se
 
 ## Review the path to a stop
 
-Enable **HISTORY → Record** before running. After a breakpoint, scroll back through the trace and select a row for flags and cycles. Double-click an address to open its disassembly. Use **STACK** to inspect raw stack bytes alongside the trace. History records past operations; only Undo/Back restores machine state.
+Enable **HISTORY → Record** before running. After a breakpoint, scroll back through the trace and select a row for flags and cycles. Double-click an address to open its disassembly. Use **STACK** to inspect raw stack bytes alongside the trace. Use Undo/Back if you want to restore the machine to an earlier state.

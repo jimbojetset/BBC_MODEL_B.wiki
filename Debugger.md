@@ -1,17 +1,14 @@
 # Debugger manual
 
-The debugger is a separate SDL window for inspecting and controlling the emulated host 6502. It provides memory search and sideways-bank inspection, disassembly and recent instruction history, stack inspection, execution control with optional backward stepping, breakpoints, memory watchpoints, a command pane, and read-only views of BBC Micro hardware.
+The debugger is a separate SDL window for inspecting and controlling the emulated host 6502. Use it to step through code, search memory, inspect sideways banks and the stack, or stop at breakpoints and watchpoints. It can also record instructions, step backwards and show hardware state.
 
 ![Debugger window overview](images/debugger-overview.png)
 
 ## Opening and closing the debugger
 
-Open the debugger using either:
+Click **Debugger** on the menu bar, or press **Ctrl+Home** while the main emulator window has keyboard focus.
 
-- **Debugger** on the emulator's menu bar; or
-- **Ctrl+Home** while the main emulator window has keyboard focus.
-
-Opening the debugger leaves the host 6502 running. Press **F6** or enter `pause` when a stable machine state is required; the current program counter is then brought into view and highlighted, just as if Break were followed by PC. While the debugger is open, the main window's **Debugger** menu item is disabled.
+Opening the debugger leaves the host 6502 running. Press **F6** or enter `pause` to stop it. The debugger brings the current PC into view and highlights it, just as if you clicked Break followed by PC. While the debugger is open, the main window's **Debugger** menu item is disabled.
 
 Close it using the window's close button. Closing the debugger:
 
@@ -19,11 +16,11 @@ Close it using the window's close button. Closing the debugger:
 - removes temporary step-over and step-out stops; and
 - resumes normal emulation.
 
-This clearing behaviour prevents an old breakpoint from immediately reopening a debugger that the user has deliberately closed.
+Clearing the breakpoints keeps them from reopening the window after you close it.
 
 ## Window layout
 
-The debugger uses a 1324×766 logical-pixel layout. The memory and disassembly panes each show 20 rows. The wider right column contains the shortened hardware view above a live preview of the BBC display, while the command-output pane occupies the lower-left area.
+The debugger uses a 1324×766 logical-pixel layout. The memory and disassembly panes each show 20 rows. Hardware state and a live BBC screen preview are on the right. Command output is at the bottom left.
 
 ### Execution toolbar
 
@@ -40,7 +37,7 @@ The toolbar controls the host 6502:
 | Back | F8 | Restore the state before the previous recorded step action. |
 | Start | — | Restore the starting paused state or breakpoint. |
 
-**Step**, **Over** and **Out** remain highlighted for as long as their mouse button or keyboard shortcut is held. Disassembly follows each completed step, including jumps and branches, while preserving manual browsing between steps.
+**Step**, **Over** and **Out** remain highlighted for as long as their mouse button or keyboard shortcut is held. Disassembly follows each completed step, including jumps and branches, but you can still browse the disassembly between steps.
 
 Hold **Ctrl** while pointing at any toolbar button to display a fuller description of its action.
 
@@ -67,7 +64,7 @@ In **SIDEWAYS**, choose a populated ROM/RAM bank with the hexadecimal **0–F** 
 
 ![Debugger inspecting BASIC in sideways bank F](images/debugger-sideways.png)
 
-Debugger inspection is non-destructive. In particular, displaying the memory-mapped I/O area does not acknowledge interrupts or consume bytes from hardware FIFOs; harmless backing bytes are shown for I/O locations.
+The memory pane shows backing bytes for I/O locations. Looking at them does not read the devices, acknowledge interrupts or consume bytes from hardware FIFOs.
 
 ### Disassembly pane
 
@@ -95,11 +92,11 @@ The right pane contains seven tabs:
 | TUBE | Tube ULA status, FIFO levels and interrupt/reset lines, or `Tube disabled`. |
 | STACK | PC, SP and nine bytes of the 6502 stack page, with next-pull and next-push markers. |
 
-These displays use internal read-only snapshots rather than reading SHEILA registers, so viewing them cannot alter emulated hardware state.
+These displays take snapshots of internal device state. They do not read SHEILA registers or change the hardware state.
 
-On the **CPU** tab, the processor-status flags are shown as binary values beneath `N V - B D I Z C`. The flag labels and binary values use matching alignment. The IRQ line and current CPU run state appear alongside the flags.
+On the **CPU** tab, the processor-status flags are shown as binary values beneath `N V - B D I Z C`. Each value sits below its flag label. The IRQ line and current CPU run state appear alongside the flags.
 
-After a step or run-to-stop operation, register values and individual flag bits that changed are shown in amber. Bytes that changed within the 20 memory rows visible when execution began are highlighted in the same colour. Hardware pages are excluded because their debugger values are non-invasive backing bytes rather than live device reads.
+After a step or run-to-stop operation, register values and individual flag bits that changed are shown in amber. Bytes that changed within the 20 memory rows visible when execution began are highlighted in the same colour. Hardware pages are excluded: the memory pane shows backing bytes there, without reading the devices.
 
 ![System VIA hardware view](images/debugger-hardware.png)
 
@@ -115,26 +112,26 @@ The centre panel's **HISTORY** tab records the latest **8,192 operations** when 
 - **Clear** empties the trace without changing Record; **Ctrl+C** copies the visible history.
 - Clear and Latest stay highlighted while pressed.
 
-History is a trace, not a restore operation. To restore CPU and memory, use Undo/Back.
+Browsing history leaves the current CPU and memory unchanged. Use Undo/Back to restore an earlier state.
 
 ![Recorded instruction history beside the 6502 stack](images/debugger-history-stack.png)
 
 ### BBC display preview
 
-The unlabelled panel below the hardware view contains a 384×288 preview of the emulator's 768×576 display framebuffer: exactly half the native width and height. It reuses the frame rendered for the main emulator window rather than running a second BBC video renderer.
+Below the hardware view is a 384×288 preview of the BBC screen, half the width and height of the main 768×576 display. Both windows use the same rendered frame.
 
 The preview:
 
 - preserves the 4:3 aspect ratio;
-- uses high-quality filtered downscaling;
+- uses filtering when reducing the image size;
 - refreshes from completed frames while the emulator runs;
 - shows the frame currently being constructed when execution is paused;
 - marks the paused raster position with a small radial white indicator; and
 - updates the partial frame and marker after **F10**, **F9**, or **Shift+F9** advances execution.
 
-The marker uses the renderer's bitmap coordinates. These are distinct from the `CRTC H` and `V` values on the **VIDEO** tab, which are 6845 character timing counters rather than literal pixel coordinates. Pressing **F5** or entering `run` removes the marker and returns both windows to normal completed-frame presentation.
+The marker uses the renderer's bitmap coordinates. These are distinct from the `CRTC H` and `V` values on the **VIDEO** tab, which are 6845 character timing counters rather than literal pixel coordinates. Press **F5** or enter `run` to remove the marker and show completed frames in both windows again.
 
-The preview is intended to correlate machine state with visible output while debugging. The main emulator window remains the authoritative full-size display.
+Use the preview to see how each step affects the screen. The main emulator window shows the full-size display.
 
 ### Command output and entry
 
@@ -170,23 +167,33 @@ The bottom line reports whether the CPU is running or paused, why it stopped, th
 
 ### Step over
 
-When the current opcode is `JSR`, **F9** or `over` places a temporary breakpoint at the instruction following the three-byte call and resumes execution. It therefore follows all code executed by the subroutine but presents the operation as one debugger step.
+When the current opcode is `JSR`, **F9** or `over` places a temporary breakpoint at the instruction following the three-byte call and resumes execution. The whole subroutine runs as one debugger step.
 
 If the current instruction is not `JSR`, step-over behaves like single-step.
 
 ### Step out
 
-**Shift+F9** or `out` reads the return address from the real emulated 6502 stack, places a temporary breakpoint immediately after the caller's `JSR`, and resumes execution.
+**Shift+F9** or `out` reads the return address from the emulated 6502 stack, places a temporary breakpoint immediately after the caller's `JSR`, and resumes execution.
 
-Step-out requires a valid subroutine return address on the stack. It should be used while stopped inside a routine entered by `JSR`; using it during interrupt handling or where software has repurposed the stack may not identify the intended caller.
+Use step-out inside a routine called by `JSR`, with its return address still on the stack. It may return to the wrong place inside an interrupt handler or if the program uses the stack for something else.
 
 ## Backward stepping
 
-Backward stepping is off by default. Click `Undo OFF` to switch to `Undo ON` and record machine snapshots. When enabled while paused, the current state becomes the starting point; when enabled while running, recording starts at the next breakpoint. `Back` (`F8`) restores the state before the last completed STEP, OVER, or OUT and remains paused. OVER and OUT each undo as a whole action; counted command steps record each instruction separately. `Start` returns directly to the starting breakpoint or paused state. Stepping forward after Back creates a new execution path, and instruction history from the abandoned future is removed. The toolbar shows the number of saved actions; Back is available after an action completes. Restoring refreshes the registers, disassembly, stack and display preview. Command output remains available, with a message marking the restored state.
+Backward stepping is off by default. Click `Undo OFF` to turn it on. If the CPU is paused, recording starts from that state. If it is running, recording starts at the next breakpoint.
 
-For example, enable Undo, run to a breakpoint, then Step three instructions. Press `F8` to undo the third instruction, or click `Start` to return straight to the breakpoint. Run resumes from the restored state and ends that Back history.
+`Back` (`F8`) restores the state before the last completed STEP, OVER or OUT and leaves the CPU paused. OVER and OUT each count as one action; counted command steps record each instruction separately. `Start` returns to the starting breakpoint or paused state. The toolbar shows how many actions are saved, and Back becomes available once an action finishes.
 
-Back history retains up to 128 actions within a 96 MB budget for compressed snapshots. If the limit is reached, older intermediate actions are dropped, but the starting state remains available through `Start`. Run, closing the debugger, memory edits, loading a state, or input/configuration changes through the main emulator window end the current history; Undo mode remains enabled for subsequent paused steps or the next breakpoint. Snapshots include CPU/RAM/ROM state, interrupt queues, VIAs, video, sound, disc controllers and media, the Tube when enabled, and the Teletext adapter including its broadcast carousel. Downloaded Teletext updates are applied after execution resumes. Disc-file writes are deferred while Back history is retained and flushed when execution resumes or through normal disc flushing. For this version, Back requires the modem and printer disabled and no tape mounted. It cannot undo sound already played.
+For example, turn on Undo, run to a breakpoint and step three instructions. Press `F8` to undo the third instruction, or click `Start` to return to the breakpoint. Stepping forward after Back replaces the later instruction history with your new steps. Run resumes from the restored state and clears the Back history.
+
+Restoring a state refreshes the registers, disassembly, stack and screen preview. Command output stays visible, with a message showing where the state was restored.
+
+The debugger keeps up to 128 actions, using at most 96 MB for compressed snapshots. When it reaches either limit, it drops older intermediate actions. The starting state remains available through `Start`.
+
+Running, closing the debugger, editing memory, loading a state, or changing input or configuration in the main window clears the current Back history. Undo stays enabled, ready to record more paused steps or start again at the next breakpoint.
+
+Snapshots contain CPU, RAM and ROM state, interrupt queues, VIAs, video, sound, disc controllers and media, the Tube when enabled, and the Teletext adapter and its broadcast carousel. Teletext downloads are applied when execution resumes. Disc-file writes wait while Back history is kept, then flush when execution resumes or during normal disc flushing.
+
+To use Back, disable the modem and printer and eject any mounted tape. Sound that has already played cannot be undone.
 
 ## Breakpoints
 
@@ -205,7 +212,7 @@ When execution resumes from a breakpoint, the CPU is allowed to execute the stop
 
 ## Data watchpoints
 
-Watchpoints stop after a watched bus access has completed and before the next instruction begins. This preserves correct 6502 instruction atomicity: the debugger never leaves a read-modify-write instruction or peripheral access half-finished.
+After a watched bus access, the debugger finishes the current instruction and stops before the next one. Read-modify-write instructions and peripheral accesses can therefore finish before you inspect the result.
 
 - `wr address [end] [if condition]` watches reads.
 - `ww address [end] [if condition]` watches writes.
@@ -213,7 +220,7 @@ Watchpoints stop after a watched bus access has completed and before the next in
 
 Repeating an identical watchpoint command toggles that watchpoint off. The stop message reports the access type, address, byte value, and address of the instruction responsible.
 
-Read watchpoints observe genuine 6502 bus activity, including opcode and operand fetches. Watching an address containing executing code can therefore stop on the instruction fetch itself.
+Read watchpoints include opcode and operand fetches. Watching an address containing executing code can therefore stop on the instruction fetch itself.
 
 Watchpoint conditions accept the CPU registers plus `VALUE` (the byte read or written) and `ADDRESS` (the actual address within a range):
 
@@ -224,7 +231,7 @@ wr FE40 FE4F if ADDRESS=FE4D
 
 ## Hardware access tracing and breaks
 
-Hardware rules observe genuine host-6502 accesses to the BBC's FRED, JIM and SHEILA pages. They do not fire for debugger inspection reads.
+Hardware rules watch host 6502 accesses to the BBC's FRED, JIM and SHEILA pages. They do not fire for debugger inspection reads.
 
 - `ht r|w|rw device/range` toggles trace output without stopping.
 - `hb r|w|rw device/range` toggles a break after the hardware access completes.
@@ -238,7 +245,7 @@ hb w FE30
 ht r FE80-FE84
 ```
 
-Trace lines report direction, device, address, value, responsible instruction PC, and cycle count. Pending output is bounded; if a busy polling loop outruns the debugger display, an omission count is printed rather than allowing trace data to grow without limit. Hardware breaks stop at the next instruction boundary, so a peripheral access or read-modify-write instruction is never left half-complete.
+Trace lines report direction, device, address, value, responsible instruction PC, and cycle count. If a busy polling loop fills the trace buffer, the output reports how many entries were omitted. Hardware breaks stop at the next instruction boundary, so a peripheral access or read-modify-write instruction is never left half-complete.
 
 ## Symbols and labels
 
@@ -264,7 +271,7 @@ External names take precedence while loaded. `sc` unloads them without removing 
 
 ## Hardware inspection
 
-Hardware tabs update from the emulated devices' internal state. The same information can be sent to command output using `ss`, `su`, `sv`, `sd`, and `st`. This is useful when comparing state before and after a single instruction or retaining values in the scrollback. Hardware-access commands are covered in the [complete command reference](Debugger-Command-Reference).
+Hardware tabs update from the emulated devices' internal state. The same information can be sent to command output using `ss`, `su`, `sv`, `sd`, and `st`. Use these commands to keep values in the output while you compare the state before and after an instruction. Hardware-access commands are covered in the [complete command reference](Debugger-Command-Reference).
 
 For suggested investigations, see [practical debugging examples](Debugger-Practical-Examples).
 
@@ -272,4 +279,4 @@ For suggested investigations, see [practical debugging examples](Debugger-Practi
 
 - The debugger controls the host NMOS 6502, not the optional Tube parasite processor.
 - Symbols map names to addresses, but source-file line mapping and source-level stepping are not available.
-- Step-out derives its target from the current hardware stack; it does not maintain a speculative high-level call stack.
+- Step-out uses the return address on the 6502 stack. It does not keep a separate record of calls.

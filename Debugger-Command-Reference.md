@@ -1,6 +1,6 @@
 # Debugger command reference
 
-Commands are entered in the lower command pane. Commands and aliases are case-insensitive. Addresses are hexadecimal; counts are decimal.
+Type commands in the lower command pane. Commands and aliases ignore letter case. Addresses are hexadecimal; counts are decimal.
 
 ## Execution
 
@@ -13,7 +13,7 @@ Commands are entered in the lower command pane. Commands and aliases are case-in
 | `out` | Run until the current subroutine returns. |
 | `r` or `regs` | Print PC, A, X, Y, SP, P and decoded flags. |
 
-Backward stepping is controlled by the **Undo**, **Back (F8)** and **Start** toolbar buttons. Recent instruction recording uses **HISTORY → Record**. These are separate from the forward-step commands; see [Backward stepping](Debugger#backward-stepping).
+Use the **Undo**, **Back (F8)** and **Start** toolbar buttons to step backwards, and **HISTORY → Record** to record instructions. See [Backward stepping](Debugger#backward-stepping).
 
 ## Memory and disassembly
 
@@ -31,9 +31,9 @@ e 0400 41 42 43
 e screen_base FF 00 FF
 ```
 
-All values are validated before the first byte is written. A malformed value therefore cannot leave a partially edited range.
+The debugger checks every value before writing any bytes. If a value is invalid, nothing is changed.
 
-If the address is omitted, the corresponding pane's current address is used. Supplying an address also moves that pane to the address.
+Leave out the address to use the current address in that pane. Enter an address to move the pane there.
 
 Examples:
 
@@ -125,7 +125,7 @@ See [Symbols and labels](Debugger-Symbols-and-Labels) for file formats and BeebA
 | Ctrl+C / Cmd+C | Copy the selected text panel. Command output copies all retained scrollback. |
 | Ctrl+V / Cmd+V | Paste clipboard text into command entry without executing it. |
 
-Select a panel by clicking it before copying. Memory and disassembly produce plain-text versions of their 20 visible rows, including ASCII and decoded instructions respectively. The hardware panel copies the selected tab. The BBC display preview is image-only and is not placed on the text clipboard.
+Select a panel by clicking it before copying. Memory copies its 20 visible rows, including ASCII text. Disassembly copies its 20 visible rows of decoded instructions. The hardware panel copies the selected tab. The BBC display preview cannot be copied as text.
 
 The **Clear** button in the COMMAND OUTPUT title row clears scrollback while preserving command-entry history. It is separate from the `clear` command, which removes stop rules. The MEMORY pane also provides byte/text searches and a read-only SIDEWAYS inspector; see [Memory pane](Debugger#memory-pane).
 
@@ -142,7 +142,7 @@ $D9CD
 
 An unprefixed value is still hexadecimal. Thus `m 1000` means address `$1000`, not decimal 1000.
 
-An address argument may instead be a symbol or a symbol plus/minus a hexadecimal offset:
+You can also use a symbol, with an optional hexadecimal offset:
 
 ```text
 d OSBYTE

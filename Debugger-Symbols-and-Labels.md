@@ -1,6 +1,6 @@
 # Debugger symbols and labels
 
-Symbols associate human-readable names with 16-bit BBC Micro addresses. They improve machine-code debugging without claiming compiler-level source debugging.
+Symbols give names to 16-bit BBC Micro addresses, so you can use `OSBYTE` or `game_loop` in place of a hexadecimal address.
 
 ![External program labels and built-in hardware symbols in disassembly](images/debugger-symbols.png)
 
@@ -15,7 +15,7 @@ Built-in symbols are available whenever the debugger opens. They cover:
 - Intel 8271 and WD1770 register names; and
 - Tube ULA host registers.
 
-Built-in names are displayed only for exact addresses. This deliberately avoids misleading descriptions of unrelated workspace locations as offsets from nearby MOS vectors.
+Built-in names are displayed only for exact addresses. Nearby workspace addresses keep their numeric values, so they are not mistaken for offsets into a MOS vector.
 
 ## External program symbols
 
@@ -25,7 +25,7 @@ Load a file with:
 sl /path/to/program.labels
 ```
 
-Loading succeeds atomically: the new file is parsed completely before it replaces the previous external symbols. A malformed or inaccessible file therefore leaves the existing set intact.
+The debugger checks the whole file before replacing the loaded symbols. If it cannot read or parse the file, your existing symbols stay loaded.
 
 External symbols:
 
@@ -71,7 +71,7 @@ Symbol names may contain letters, digits, underscores and dots, and must start w
 
 ## Precedence and unloading
 
-External names take precedence over a built-in name with the same spelling. This allows a project file to supply the name its source actually uses.
+External names take precedence over a built-in name with the same spelling. This lets you use the same names as your source code.
 
 Unload external symbols with:
 
@@ -79,7 +79,7 @@ Unload external symbols with:
 sc
 ```
 
-Built-in BBC symbols remain and regain precedence immediately. Symbols also remain loaded when the debugger window is closed and reopened during the same emulator session; `sc` or loading a replacement file changes the external set.
+The debugger then uses the built-in BBC names again. Symbols also remain loaded when the debugger window is closed and reopened during the same emulator session; `sc` or loading a replacement file changes the external set.
 
 ## Labels and offsets in disassembly
 
@@ -89,13 +89,13 @@ An exact external instruction address is displayed as a label:
 game_loop: LDA #$40
 ```
 
-Targets within `$FF` bytes after an external label use nearest-label notation:
+For targets up to `$FF` bytes after an external label, the debugger shows the label and an offset:
 
 ```text
 BNE game_loop+$1A
 ```
 
-Offsets are limited to external program symbols and a short range so a coincidental nearby built-in register or MOS vector does not create a misleading operand.
+This applies only to external symbols within that range. Built-in registers and MOS vectors appear only at their exact addresses.
 
 ## Listing and lookup
 
@@ -110,7 +110,7 @@ symbols player
 
 The first 100 results are shown. Use a more specific filter when the list is truncated.
 
-Resolve either direction with `symbol`:
+Use `symbol` to look up an address by name, or a name by address:
 
 ```text
 symbol OSBYTE
@@ -132,6 +132,6 @@ ww player_score-1 player_score+1
 
 An expression must stay within `$0000–$FFFF`.
 
-## Current boundary
+## Source code
 
-Phase 9 provides symbolic machine-code debugging. It does not currently map addresses back to source filenames and line numbers, display source files, or perform source-line stepping.
+The debugger works with machine code and address labels. It cannot display source files, match addresses to source lines or step through source code one line at a time.
