@@ -82,7 +82,7 @@ Plain media paths are accepted. Disc images boot by default, tape images enable 
 --disc PATH
 --disk PATH
 --file PATH         Mount a disc image, tape image, or host file.
---tape PATH         Enable the tape player and mount a UEF tape.
+--tape PATH         Enable the tape player and open a UEF tape or ZIP archive.
 
 --drive0 PATH
 --drive1 PATH       Enable that physical drive and mount SSD, DSD, or ZIP media.
@@ -96,7 +96,7 @@ Plain media paths are accepted. Disc images boot by default, tape images enable 
 --no-boot-disc
 --no-autoboot       Mount media and leave the BBC at BASIC.
 
---type TEXT         Type text after boot; may be repeated.
+--type TEXT         Type text into the BBC keyboard buffer after boot; may be repeated.
 --load-state PATH   Restore a .sav state before running.
 --headless-ms N     Run without a window for N milliseconds.
 --print-autoload PATH
@@ -147,10 +147,10 @@ Eject is available when media is loaded.
 Important behaviour:
 
 - Disc menu loads accept `.ssd`, `.dsd`, `.adf`, `.ads`, `.adm`, `.adl`, and `.zip`. ZIP archives are browsed without extraction.
-- ADFS floppy images require the WD1770 interface. S (160 KB), M (320 KB), and L (640 KB) geometries use 16 MFM sectors per track.
+- ADFS floppy images require the WD1770 interface. S (160 KB), M (320 KB), and L (640 KB) geometries use 16 MFM sectors per track; ADFS 1.30 is fitted in sideways ROM bank 12 alongside 1770 DFS.
 - Intel 8271 is selected by default. Changing the disc interface swaps the controller and filing-system ROM, preserves mounted media, and power-resets the BBC.
 - Drive 0 and the tape player are enabled by default. Drive 1, modem, printer, speech, Tube, and Teletext are initially disabled.
-- Menu disc mounts behave like inserting physical media and do not auto-boot. Use **Shift+BREAK** to boot them.
+- Menu disc mounts behave like inserting physical media and do not auto-boot. Use **Shift+BREAK** to boot them. With ADFS media mounted, the emulator selects ADFS and executes `$.!BOOT`; SSD and DSD media boot through DFS.
 - Save states use `.sav` files. Screenshots are written to `Screenshots/`.
 
 ### Fullscreen
@@ -192,15 +192,17 @@ Use **Keyboard Mapper** to select a BBC key and assign a host key. A saved `Asse
 
 ## Discs, tapes and drives
 
-The emulator supports DFS `.ssd` and `.dsd` images, ADFS floppy images, UEF tapes, and ZIP archives containing disc images.
+The emulator supports DFS `.ssd` and `.dsd` images, ADFS floppy images, UEF tapes, and ZIP archives containing disc or UEF tape images.
 
 Physical drive 0 maps to DFS drives 0 and 2. Physical drive 1 maps to DFS drives 1 and 3. Mount double-sided DSD images through `--drive0` or `--drive1` so both sides remain associated with the same physical drive.
 
 Blank SSD and DSD media can be created from the menu or command line. DFS operations inside the emulated BBC can catalogue, load, save, delete, copy, verify, and format mounted writable images.
 
+Choose **Load tape...** from the File or cassette menu to open a `.uef` or `.zip` file. Tape ZIP archives use the same folder and search browser as discs; select a UEF to load it. Archives containing just one tape load directly. Tapes loaded from ZIP archives are write-protected.
+
 Blank UEF tapes created from the cassette menu are recordable ten-minute tapes. Loaded game UEFs behave like tapes with the record tab removed, so recording is disabled.
 
-Drive sounds are mixed into the main audio path from samples in `Assets/Sound/`.
+5.25 inch drive sounds are mixed into the main audio path from WAV samples in `Assets/Sound/`. The sample source is credited in [THIRD_PARTY_NOTICES.md](https://github.com/jimbojetset/BBC_MODEL_B/blob/main/THIRD_PARTY_NOTICES.md).
 
 ## Sideways memory
 
@@ -217,7 +219,7 @@ AMX mouse support is installed by fitting `ROMS/AMXMSE331.rom` into a sideways R
 
 ## Printer
 
-Enabling the printer opens the **Epson FX-80 Printer** window and adds a Printer menu. The display models continuous tractor-feed paper, transparent sprocket holes, and animated form feeds.
+Enabling the printer opens the **Epson FX-80 Printer** window and adds a **Printer** menu between **Keyboard Mapper** and **View**. The display models continuous tractor-feed paper curling behind the printer, moving transparent sprocket holes, and animated form feeds between connected pages.
 
 The Printer menu can:
 
@@ -228,6 +230,10 @@ The Printer menu can:
 - start a new connected page or a fresh roll;
 - cancel a job; and
 - enable or mute printer sounds.
+
+**New page** advances to the next connected fanfold sheet while preserving the current paper roll. **New paper** clears the rendered document and loads a fresh roll.
+
+Saved-screenshot printing lists only PNG files directly inside `Screenshots/`; an empty folder produces an on-screen notification.
 
 Draft text runs at 160 characters per second. ESC/P bit-image graphics use an 80-cps-equivalent head speed.
 
@@ -250,14 +256,14 @@ The Peripherals menu can add or remove hardware while the emulator is running:
 - **Tape Player** controls cassette hardware and transport controls.
 - **Hayes Modem** adds the modem and its front-panel LEDs.
 - **Turtle** opens the drawing window and always prompts you to load your chosen Logo ROMs through **Sideways Memory**, even when ROMs are already fitted. Enabling it does not load, replace or require Logo ROMs and does not reset the BBC; disabling it unloads the ROMs, closes the window and resets the BBC. See [Turtle floor](Turtle).
-- **Printer** attaches the Epson FX-80-compatible printer.
+- **Printer** attaches the Epson FX-80-compatible printer to the BBC printer port and opens its paper display and controls.
 - **Acorn Speech System** installs the TMS5220 and `ROMS/PHROM.rom`. Enabling or disabling it power-resets the BBC.
 - **Disc Drive 0/1** adds or removes each physical drive.
 - **6502 Co-Processor** enables the Tube hardware. Enabling or disabling it power-resets the BBC so MOS detects the configuration.
 
 The Hayes modem accepts `AT`, `ATZ`, `ATH`, `ATO`, `ATE0/1`, `ATV0/1`, `AT&F`, and `ATDThost:port`. Dialling opens a TCP connection and defaults to port 23. Configure the BBC serial side for 9600 baud, 8 data bits, and no parity.
 
-The speech system accepts both PHROM vocabulary and speech data written through the TMS5220 FIFO. With Word PHROM A installed, `SOUND -1,160,0,0` says “ACORN”. `PHROM.rom` is speech data, not a sideways ROM.
+The speech system accepts both PHROM vocabulary and speech data written through the TMS5220 FIFO. With Word PHROM A installed, `SOUND -1,160,0,0` says “ACORN”. `PHROM.rom` is the TMS6100 Word PHROM A speech data, not a sideways ROM, and must remain named `PHROM.rom` in `ROMS/`. Speech data can also be supplied from BBC RAM through the FIFO.
 
 ## Debugger
 
@@ -281,6 +287,6 @@ Drawings/            Turtle ink-only PNG exports
 
 ## Legal note
 
-The emulator is distributed under GNU GPL version 2. BBC Micro ROMs and commercial software remain the property of their respective rights holders. Use legally obtained copies.
+The emulator is distributed under GNU GPL version 2; see [LICENSE](https://github.com/jimbojetset/BBC_MODEL_B/blob/main/LICENSE). BBC Micro ROMs and commercial software remain the property of their respective rights holders. Use legally obtained copies.
 
 For source code, releases, and the latest README, visit the [BBC_MODEL_B repository](https://github.com/jimbojetset/BBC_MODEL_B).

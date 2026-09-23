@@ -40,7 +40,7 @@ The toolbar controls the host 6502:
 | Back | F8 | Restore the state before the previous recorded step action. |
 | Start | — | Restore the starting paused state or breakpoint. |
 
-**Step**, **Over** and **Out** remain highlighted for as long as their mouse button or keyboard shortcut is held. Disassembly follows each completed step, including jumps and branches.
+**Step**, **Over** and **Out** remain highlighted for as long as their mouse button or keyboard shortcut is held. Disassembly follows each completed step, including jumps and branches, while preserving manual browsing between steps.
 
 Hold **Ctrl** while pointing at any toolbar button to display a fuller description of its action.
 
@@ -63,7 +63,7 @@ Press **Enter** to search from the displayed address; use **<** and **>** for pr
 
 MEMORY searches wrap through the mapped 64 KB address space, skipping FRED, JIM and SHEILA. A match cannot cross `$FFFF` to `$0000`.
 
-In **SIDEWAYS**, choose a populated ROM/RAM bank with the hexadecimal **0–F** buttons. Empty sockets are dimmed and cannot be selected; the initial selection is **F**. The header shows the bank's status and title. Inspection is limited to `$8000–$BFFF` and does not change ROMSEL. Search, previous/next, scrolling and copying all operate on the inspected bank. Each memory tab retains its address; changing banks clears the previous search and change highlights. Commands `m` and `e` return to mapped MEMORY.
+In **SIDEWAYS**, choose a populated ROM/RAM bank with the hexadecimal **0–F** buttons. Empty sockets are dimmed and cannot be selected; the initial selection is **F**. The header shows the bank's status and title. Inspection is limited to `$8000–$BFFF` and does not change ROMSEL. Search, previous/next, scrolling and copying all operate on the inspected bank; scrolling wraps within its 16 KB window. The inspector is read-only. Each memory tab retains its address; changing banks clears the previous search and change highlights. Commands `m` and `e` return to mapped MEMORY.
 
 ![Debugger inspecting BASIC in sideways bank F](images/debugger-sideways.png)
 
@@ -155,6 +155,8 @@ The `e address byte [byte ...]` command edits memory while the CPU is paused. It
 See the [complete command reference](Debugger-Command-Reference).
 
 ![Debugger commands, breakpoint and watchpoint](images/debugger-commands.png)
+
+The history **Clear** and **Latest** buttons, memory search arrows, and command-output **Clear** button remain highlighted while held; releasing the mouse button or losing debugger focus clears the highlight.
 
 ### Status bar
 
